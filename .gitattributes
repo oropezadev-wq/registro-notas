@@ -1,0 +1,3 @@
+# Los scripts de shell deben quedar con fin de línea LF para correr en Linux y Git Bash.
+*.sh text eol=lf
+api/mvnw text eol=lf

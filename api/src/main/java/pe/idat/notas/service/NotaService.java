@@ -1,0 +1,118 @@
+package pe.idat.notas.service;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import pe.idat.notas.dto.NotaRequest;
+import pe.idat.notas.model.Alumno;
+import pe.idat.notas.model.Curso;
+import pe.idat.notas.model.Docente;
+import pe.idat.notas.model.NotaCurso;
+import pe.idat.notas.repository.*;
+
+import java.util.List;
+
+/**
+ * Reglas de las notas:
+ * - Cada alumno tiene como máximo 3 notas por curso.
+ * - El alumno debe estar matriculado en la sección del curso.
+ * - El docente solo registra, edita o elimina notas de los cursos que tiene asignados.
+ *   El administrador puede hacerlo en cualquier curso.
+ */
+@Service
+public class NotaService {
+
+    public static final int MAXIMO_NOTAS_POR_CURSO = 3;
+
+    private final NotaCursoRepository notaRepository;
+    private final CursoRepository cursoRepository;
+    private final AlumnoRepository alumnoRepository;
+    private final DocenteRepository docenteRepository;
+    private final MatriculaRepository matriculaRepository;
+    private final AsignacionCursoRepository asignacionRepository;
+
+    public NotaService(NotaCursoRepository notaRepository, CursoRepository cursoRepository,
+                       AlumnoRepository alumnoRepository, DocenteRepository docenteRepository,
+                       MatriculaRepository matriculaRepository, AsignacionCursoRepository asignacionRepository) {
+        this.notaRepository = notaRepository;
+        this.cursoRepository = cursoRepository;
+        this.alumnoRepository = alumnoRepository;
+        this.docenteRepository = docenteRepository;
+        this.matriculaRepository = matriculaRepository;
+        this.asignacionRepository = asignacionRepository;
+    }
+
+    public List<NotaCurso> listarPorCurso(Integer idCurso, Authentication sesion) {
+        validarAccesoAlCurso(idCurso, sesion);
+        return notaRepository.findByCursoIdCursoOrderByAlumnoIdAlumnoAscIdNotaAsc(idCurso);
+    }
+
+    public NotaCurso registrar(NotaRequest datos, Authentication sesion) {
+        validarAccesoAlCurso(datos.idCurso(), sesion);
+        Curso curso = obtenerCurso(datos.idCurso());
+        Alumno alumno = alumnoRepository.findById(datos.idAlumno())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "El alumno no existe"));
+
+        boolean matriculado = matriculaRepository.existsByAlumnoIdAlumnoAndSeccionIdSeccionAndEstadoTrue(
+                alumno.getIdAlumno(), curso.getSeccion().getIdSeccion());
+        if (!matriculado) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El alumno no está matriculado en la sección del curso");
+        }
+        long cantidad = notaRepository.countByCursoIdCursoAndAlumnoIdAlumno(curso.getIdCurso(), alumno.getIdAlumno());
+        if (cantidad >= MAXIMO_NOTAS_POR_CURSO) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "El alumno ya tiene " + MAXIMO_NOTAS_POR_CURSO + " notas en este curso (máximo permitido)");
+        }
+
+        NotaCurso nota = new NotaCurso();
+        nota.setCurso(curso);
+        nota.setAlumno(alumno);
+        copiarDatos(datos, nota);
+        return notaRepository.save(nota);
+    }
+
+    /** Al editar solo cambian la evaluación, la calificación y la ponderación; el curso y el alumno se mantienen. */
+    public NotaCurso actualizar(Integer idNota, NotaRequest datos, Authentication sesion) {
+        NotaCurso nota = obtenerNota(idNota);
+        validarAccesoAlCurso(nota.getCurso().getIdCurso(), sesion);
+        copiarDatos(datos, nota);
+        return notaRepository.save(nota);
+    }
+
+    public void eliminar(Integer idNota, Authentication sesion) {
+        NotaCurso nota = obtenerNota(idNota);
+        validarAccesoAlCurso(nota.getCurso().getIdCurso(), sesion);
+        notaRepository.delete(nota);
+    }
+
+    private void copiarDatos(NotaRequest datos, NotaCurso nota) {
+        nota.setNombreEvaluacion(datos.nombreEvaluacion().trim());
+        nota.setCalificacion(datos.calificacion());
+        nota.setPonderacion(datos.ponderacion());
+    }
+
+    private void validarAccesoAlCurso(Integer idCurso, Authentication sesion) {
+        obtenerCurso(idCurso);
+        boolean esAdmin = sesion.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_" + UsuarioService.ROL_ADMIN));
+        if (esAdmin) {
+            return;
+        }
+        Docente docente = docenteRepository.findByUsuarioDni(sesion.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "El usuario no es docente"));
+        if (!asignacionRepository.existsByDocenteIdDocenteAndCursoIdCursoAndEstadoTrue(docente.getIdDocente(), idCurso)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "El curso no está asignado a este docente");
+        }
+    }
+
+    private Curso obtenerCurso(Integer idCurso) {
+        return cursoRepository.findById(idCurso)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Curso no encontrado"));
+    }
+
+    private NotaCurso obtenerNota(Integer idNota) {
+        return notaRepository.findById(idNota)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Nota no encontrada"));
+    }
+}
