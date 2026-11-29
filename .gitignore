@@ -14,3 +14,7 @@ frontend/.angular/
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# Pruebas de navegador
+pruebas/navegador/node_modules/
+pruebas/navegador/package-lock.json
