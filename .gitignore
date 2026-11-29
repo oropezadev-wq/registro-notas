@@ -1,0 +1,16 @@
+# API (Maven)
+api/target/
+api/.mvn/wrapper/maven-wrapper.jar
+
+# Frontend (Angular)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Editores y sistema
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
