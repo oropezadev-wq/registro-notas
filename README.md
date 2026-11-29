@@ -190,3 +190,5 @@ Todas las capturas están en [docs/capturas](docs/capturas).
 ## Integrantes
 
 - Oropeza Ávila, Wali Jhonatan
+- Lopez Marmanillo, Abraham Sebastiam
+- Espinoza, Rosmery
