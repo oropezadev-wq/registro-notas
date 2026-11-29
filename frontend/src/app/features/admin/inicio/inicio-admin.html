@@ -1,0 +1,62 @@
+<h1 class="h3 mb-1">Bienvenido, {{ nombre }}</h1>
+<p class="text-muted">Panel del administrador</p>
+
+@if (mensajeError()) {
+  <div class="alert alert-danger">{{ mensajeError() }}</div>
+}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="fs-2 fw-bold">{{ usuarios().length }}</div>
+        <div class="text-muted small">Usuarios registrados</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="fs-2 fw-bold text-success">{{ totalActivos() }}</div>
+        <div class="text-muted small">Usuarios activos</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="fs-2 fw-bold">{{ totalDocentes() }}</div>
+        <div class="text-muted small">Docentes</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="fs-2 fw-bold">{{ totalAlumnos() }}</div>
+        <div class="text-muted small">Alumnos</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5"><i class="bi bi-people me-1"></i> Usuarios</h2>
+        <p class="text-muted small">Registrar, editar y desactivar administradores, docentes y alumnos.</p>
+        <a routerLink="/admin/usuarios" class="btn btn-primary btn-sm">Abrir</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5"><i class="bi bi-journal-bookmark me-1"></i> Cursos y secciones</h2>
+        <p class="text-muted small">Mantenimiento de cursos, secciones, matrículas y asignaciones.</p>
+        <span class="badge text-bg-secondary">En desarrollo</span>
+      </div>
+    </div>
+  </div>
+</div>

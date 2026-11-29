@@ -1,0 +1,30 @@
+<h1 class="h3 mb-1">Bienvenido, {{ nombre }}</h1>
+<p class="text-muted">Cursos que tiene asignados</p>
+
+@if (mensajeError()) {
+  <div class="alert alert-danger">{{ mensajeError() }}</div>
+}
+
+@if (cargando()) {
+  <div class="text-center py-4"><span class="spinner-border text-primary"></span></div>
+} @else {
+  <div class="row g-3">
+    @for (curso of cursos(); track curso.idCurso) {
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h5 mb-1">{{ curso.nombre }}</h2>
+            <span class="badge text-bg-primary">{{ curso.seccion.nombreSeccion }}</span>
+            <span class="badge text-bg-light">{{ curso.seccion.periodoAcademico }}</span>
+            <p class="text-muted small mt-2 mb-0">{{ curso.descripcion }}</p>
+          </div>
+          <div class="card-footer bg-transparent small text-muted">
+            Registro de notas: en desarrollo
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <p class="text-muted">No tiene cursos asignados.</p>
+    }
+  </div>
+}
