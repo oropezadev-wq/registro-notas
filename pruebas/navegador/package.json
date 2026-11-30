@@ -1,0 +1,12 @@
+{
+  "name": "pruebas-navegador",
+  "private": true,
+  "type": "module",
+  "description": "Prueba funcional del frontend en Microsoft Edge (sin descargar navegadores)",
+  "scripts": {
+    "prueba": "node prueba-navegador.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.49.1"
+  }
+}

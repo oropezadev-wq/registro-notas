@@ -1,0 +1,15 @@
+/* Estilos generales. Bootstrap 5 y Bootstrap Icons se cargan desde angular.json. */
+body {
+  background-color: #f4f6f9;
+}
+
+/* Mensaje de error debajo de un campo del formulario. */
+.texto-error {
+  color: var(--bs-danger);
+  font-size: 0.85rem;
+}
+
+.tabla-usuarios td,
+.tabla-usuarios th {
+  vertical-align: middle;
+}

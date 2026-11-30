@@ -1,0 +1,3 @@
+# Clave JWT de desarrollo que estuvo en application.properties; no se usa en ningún servidor.
+# Hoy la clave se lee de la variable de entorno JWT_SECRET.
+116348dc5cb0de39366222d684bfe2b25b7e0ef7:api/src/main/resources/application.properties:generic-api-key:15
