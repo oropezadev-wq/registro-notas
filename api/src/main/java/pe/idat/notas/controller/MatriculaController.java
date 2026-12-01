@@ -59,7 +59,7 @@ public class MatriculaController {
         return ResponseEntity.status(HttpStatus.CREATED).body(matriculaRepository.save(matricula));
     }
 
-    /** Al editar solo cambian la fecha y el estado (activa o retirada). */
+    /** Al editar solo cambian la fecha y el estado (activa o retirada). Reactivar revisa duplicados y capacidad. */
     @PutMapping("/{id}")
     public Matricula actualizar(@PathVariable Integer id, @RequestBody Matricula datos) {
         Matricula matricula = obtener(id);
@@ -67,6 +67,9 @@ public class MatriculaController {
             matricula.setFechaMatricula(datos.getFechaMatricula());
         }
         if (datos.getEstado() != null) {
+            if (datos.getEstado() && !Boolean.TRUE.equals(matricula.getEstado())) {
+                validarReactivacion(matricula);
+            }
             matricula.setEstado(datos.getEstado());
         }
         return matriculaRepository.save(matricula);
@@ -77,6 +80,18 @@ public class MatriculaController {
         matriculaRepository.delete(obtener(id));
         matriculaRepository.flush();
         return ResponseEntity.noContent().build();
+    }
+
+    /** Reactivar una matrícula retirada pasa por los mismos controles que matricular. */
+    private void validarReactivacion(Matricula matricula) {
+        Seccion seccion = matricula.getSeccion();
+        if (matriculaRepository.existsByAlumnoIdAlumnoAndSeccionIdSeccionAndEstadoTrue(
+                matricula.getAlumno().getIdAlumno(), seccion.getIdSeccion())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El alumno ya está matriculado en esa sección");
+        }
+        if (matriculaRepository.countBySeccionIdSeccionAndEstadoTrue(seccion.getIdSeccion()) >= seccion.getCapacidadMaxima()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La sección ya llegó a su capacidad máxima");
+        }
     }
 
     private Matricula obtener(Integer id) {
