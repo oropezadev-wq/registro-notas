@@ -4,7 +4,7 @@ Aplicación web para un colegio: el **administrador** gestiona usuarios, seccion
 
 Proyecto del curso Desarrollo de Interfaces 3 (IDAT).
 
-> **Estado: avance.** La API está completa (las 9 tablas del diagrama). En Angular están listos el login, los guards, los interceptores y el mantenimiento de usuarios del administrador. Faltan las pantallas de cursos, notas y consulta de notas (ver [Pendiente](#pendiente)).
+> **Estado:** la API cubre las 9 tablas del diagrama y Angular tiene todas las pantallas de los tres roles: usuarios, secciones, cursos, matrículas y asignaciones (administrador), registro de notas con promedio (docente) y consulta de notas (alumno).
 
 ## Arquitectura
 
@@ -108,9 +108,9 @@ Abrir `http://localhost:4200` e ingresar con un usuario de la tabla de arriba. L
 | Ruta | Acceso | Carga |
 |---|---|---|
 | `/login` | Pública. `loginGuard`: si ya hay sesión, lleva al inicio del rol | Lazy (`loadComponent`) |
-| `/admin` y `/admin/usuarios` | `authGuard` + `roleGuard` con `roles: ['ADMIN']` | Lazy (`loadChildren` → `admin.routes.ts`) |
-| `/docente` | `authGuard` + `roleGuard` con `roles: ['DOCENTE']` | Lazy (`docente.routes.ts`) |
-| `/alumno` | `authGuard` + `roleGuard` con `roles: ['ALUMNO']` | Lazy (`alumno.routes.ts`) |
+| `/admin`, `/admin/usuarios`, `/admin/secciones`, `/admin/cursos`, `/admin/matriculas`, `/admin/asignaciones` | `authGuard` + `roleGuard` con `roles: ['ADMIN']` | Lazy (`loadChildren` → `admin.routes.ts`; cada pantalla con `loadComponent`) |
+| `/docente` y `/docente/curso/:idCurso` (notas del curso) | `authGuard` + `roleGuard` con `roles: ['DOCENTE']`; la API responde 403 si el curso no es del docente | Lazy (`docente.routes.ts`) |
+| `/alumno` y `/alumno/notas` | `authGuard` + `roleGuard` con `roles: ['ALUMNO']` | Lazy (`alumno.routes.ts`) |
 | `/acceso-denegado` | Con sesión; aquí envía el `roleGuard` cuando el rol no corresponde | Lazy |
 | `**` | Cualquier dirección que no existe: página 404 | Lazy |
 
@@ -154,28 +154,43 @@ Reglas principales:
 - Al crear un usuario DOCENTE o ALUMNO se crea también su fila en `docente` o `alumno`, en la misma transacción.
 - "Eliminar" un usuario lo **desactiva** (`estado = 0`): ya no puede iniciar sesión, pero se conservan sus notas y matrículas. El administrador no puede desactivarse a sí mismo.
 - El DNI y el rol no se cambian al editar. La contraseña se cambia solo si se escribe una nueva.
-- Notas: máximo **3 por alumno en cada curso**, calificación de 0 a 20, ponderación de 1 a 100 %. El alumno debe estar matriculado en la sección del curso y el docente solo registra notas en los cursos que tiene asignados.
-- Matrículas: no se repite un alumno en la misma sección ni se pasa la capacidad máxima.
+- Notas: máximo **3 por alumno en cada curso**, calificación de 0 a 20, ponderación de 1 a 100 % y la **suma de ponderaciones del alumno en el curso no pasa de 100 %**. El alumno debe estar matriculado en la sección del curso y el docente solo registra notas en los cursos que tiene asignados.
+- Matrículas: no se repite un alumno en la misma sección ni se pasa la capacidad máxima, tampoco al reactivar una matrícula retirada.
+- Asignaciones: un docente no tiene dos veces el mismo curso activo, tampoco al reactivar una asignación.
 - Si un registro está relacionado con otros (por ejemplo, un curso con notas), no se elimina y la API responde 409.
 
 ## Pipes, directivas y validadores propios
 
-- **Servicio por entidad** (`UsuarioService`, `RolService`, `AuthService`, `PortalService`) con `HttpClient`.
-- **Pipes propios:** `rolTexto` (ADMIN → Administrador), `estadoTexto` (Activo/Inactivo) y `filtroUsuarios` (búsqueda por texto y rol en la tabla).
-- **Directiva propia:** `appSoloNumeros`, que deja escribir solo dígitos en DNI y teléfono.
-- **Validadores propios:** texto sin solo espacios, fecha de nacimiento pasada y validadores asíncronos que consultan a la API si el DNI o el correo ya existen.
+- **Servicio por entidad** con `HttpClient`: `UsuarioService`, `RolService`, `SeccionService`, `CursoService`, `MatriculaService`, `AsignacionService`, `NotaService`, `AlumnoService`, `DocenteService`, `AuthService` y `PortalService`. Los CRUD heredan de `CrudService<T, R>` (`core/services/crud.service.ts`), que arma listar, buscar, crear, actualizar y eliminar sobre `/api/{recurso}`.
+- **Pipes propios:** `rolTexto` (ADMIN → Administrador), `estadoTexto` (Activo/Inactivo), `filtroUsuarios` (búsqueda por texto y rol), `promedio` (promedio ponderado de una lista de notas) y `condicionNota` (Aprobado, Desaprobado o Sin notas).
+- **Directivas propias:** `appSoloNumeros` (solo dígitos en DNI y teléfono) y `appColorNota` (pinta la nota en azul si aprueba y en rojo si desaprueba).
+- **Validadores propios:** texto sin solo espacios, fecha de nacimiento pasada, periodo académico (`2026-I`, `2026-II`), máximo 2 decimales, peso disponible de la nota y validadores asíncronos que consultan a la API si el DNI o el correo ya existen.
+- **Componente compartido** `app-mensajes` para las alertas de éxito y error de cada pantalla.
 - Formularios reactivos con mensajes por campo; los campos de docente o de alumno aparecen según el rol elegido.
+
+### Promedio de notas
+
+Cada nota tiene un peso (ponderación) en %. El promedio es ponderado sobre las notas registradas:
+
+```
+promedio = (nota1 × peso1 + nota2 × peso2 + nota3 × peso3) / (peso1 + peso2 + peso3)
+```
+
+Ejemplo: 15 (30 %), 17 (30 %) y 18 (40 %) → (450 + 510 + 720) / 100 = **16.80**. Con notas parciales se divide entre el peso registrado, así el alumno ve cómo va. Se aprueba con **10.5 o más** (11 al redondear en la escala vigesimal). El cálculo está en `core/utils/promedio.ts`. Al registrar una nota, la pantalla propone el nombre (`Evaluación 3`) y el peso que queda.
 
 ## Pruebas
 
 | Prueba | Cómo correrla | Resultado |
 |---|---|---|
-| Unitarias de la API (JWT y regla de máximo 3 notas) | `cd api && ./mvnw test` | 6 de 6 correctas |
-| Unitarias de Angular (guards, pipes, validadores, lectura del JWT) | `cd frontend && npx ng test --watch=false` | 16 de 16 correctas |
-| Funcionales de la API con curl | API encendida y base recién cargada: `bash pruebas/pruebas-api.sh` | 50 de 50 correctas |
-| Funcionales en el navegador (Edge) | API y frontend encendidos y base recién cargada: `cd pruebas/navegador && npm install && npm run prueba` | 28 de 28 correctas |
+| Unitarias de la API (JWT, máximo 3 notas, suma de pesos hasta 100 %) | `cd api && ./mvnw test` | 8 de 8 correctas |
+| Unitarias de Angular (guards, pipes, directiva, validadores, servicios REST, promedio, lectura del JWT) | `cd frontend && npx ng test --watch=false` | 42 de 42 correctas |
+| Funcionales de la API con curl | API encendida y base recién cargada: `bash pruebas/pruebas-api.sh` | 58 de 58 correctas |
+| Navegador (Edge): login, guards y usuarios | API y frontend encendidos y base recién cargada: `cd pruebas/navegador && npm install && npm run prueba` | 28 de 28 correctas |
+| Navegador (Edge): secciones, cursos, matrículas, asignaciones, notas y consulta del alumno | Base recién cargada otra vez: `npm run prueba:academica` | 42 de 42 correctas |
 
-Las pruebas funcionales cubren: login correcto e incorrecto, acceso sin token (401) y con rol sin permiso (403), CRUD de usuarios con DNI y correo repetidos, desactivación, secciones, cursos, matrículas con capacidad máxima, asignaciones, notas con el máximo de 3 y cursos ajenos, consultas del docente y del alumno, redirecciones de los guards, página 404, vencimiento del token y vista en celular.
+Las pruebas funcionales cubren: login correcto e incorrecto, acceso sin token (401) y con rol sin permiso (403), CRUD de usuarios con DNI y correo repetidos, desactivación, secciones con formato de periodo, cursos con filtro por sección, matrículas con capacidad máxima, retiro y reactivación, asignaciones repetidas, notas con el máximo de 3, la suma de pesos hasta 100 % y cursos ajenos, promedio ponderado recalculado al registrar, editar y eliminar, consulta de notas del alumno, redirecciones de los guards, página 404, vencimiento del token y vista en celular.
+
+Las pruebas de navegador modifican datos: antes de cada una se vuelve a cargar `database/bd_registro_notas.sql`.
 
 ### Capturas
 
@@ -191,13 +206,15 @@ Las pruebas funcionales cubren: login correcto e incorrecto, acceso sin token (4
 |---|---|
 | ![Acceso denegado](docs/capturas/08-acceso-denegado.png) | ![Sesión expirada](docs/capturas/11-sesion-expirada.png) |
 
+| Secciones con matriculados / capacidad | Matrículas |
+|---|---|
+| ![Secciones](docs/capturas/13-secciones.png) | ![Matrículas](docs/capturas/15-matriculas.png) |
+
+| Docente: registro de notas con promedio | Alumno: consulta de notas |
+|---|---|
+| ![Notas del docente](docs/capturas/17-notas-docente.png) | ![Mis notas](docs/capturas/18-mis-notas.png) |
+
 Todas las capturas están en [docs/capturas](docs/capturas).
-
-## Pendiente
-
-- Administrador: pantallas de secciones, cursos, matrículas y asignaciones (la API ya las tiene).
-- Docente: consultar alumnos de cada curso y registrar notas (máximo 3, con promedio).
-- Alumno: consultar sus notas y promedio por curso.
 
 ## Integrantes
 
