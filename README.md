@@ -51,35 +51,47 @@ Además: 2 secciones (4to A y 4to B, 2026-II), 5 cursos, 6 matrículas, 5 asigna
 
 ## Instalación y ejecución
 
-Requisitos: Java 17 o superior, Node.js 20.19 o superior, MySQL 8 (o Docker).
+Requisitos: Java 17 o superior, Node.js 20.19 o superior y MySQL 8 (MySQL Workbench o XAMPP). No hace falta instalar Maven: la API trae `mvnw`.
 
-### 1. Base de datos
+### 1. Base de datos (MySQL Workbench)
 
-Con MySQL instalado, ejecutar `database/bd_registro_notas.sql` en MySQL Workbench, o por consola:
+1. Abrir MySQL Workbench y conectarse al servidor local.
+2. **File → Open SQL Script** y elegir `database/bd_registro_notas.sql`.
+3. Ejecutar todo el script con el rayo (⚡).
 
-```bash
-mysql -u root -p < database/bd_registro_notas.sql
-```
+Se crea la base `bd_registro_notas` con las 9 tablas y los datos de prueba. El script borra y vuelve a crear la base, así que sirve también para reiniciar los datos.
 
-Con Docker (crea un MySQL con usuario `root` y contraseña `admin`):
+Con XAMPP: encender MySQL, entrar a phpMyAdmin, pestaña **Importar** y elegir el mismo archivo.
+
+<details>
+<summary>Opcional: con Docker</summary>
 
 ```bash
 docker run -d --name mysql-notas -p 3306:3306 -e MYSQL_ROOT_PASSWORD=admin mysql:8.4
 docker exec -i mysql-notas mysql -uroot -padmin < database/bd_registro_notas.sql
 ```
-
-El script borra y vuelve a crear la base `bd_registro_notas`, así que sirve también para reiniciar los datos.
+</details>
 
 ### 2. API
 
-Usuario y contraseña de MySQL en `api/src/main/resources/application.properties` (por defecto `root` / `admin`).
+**Antes de correrla**, poner el usuario y la contraseña de **su** MySQL en `api/src/main/resources/application.properties`:
+
+```properties
+spring.datasource.username=root
+spring.datasource.password=admin
+```
+
+Cambiar `admin` por la contraseña de su MySQL (en XAMPP suele ir vacía: `spring.datasource.password=`).
+
+Correrla desde IntelliJ (abrir la carpeta `api` y ejecutar `RegistroNotasApiApplication`) o por consola:
 
 ```bash
 cd api
-./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
+mvnw.cmd spring-boot:run      # Windows
+./mvnw spring-boot:run        # Linux o Mac
 ```
 
-Queda en `http://localhost:9091`. Usa el puerto 9091 para poder correr junto al ejemplo de clase, que usa el 9090.
+Queda en `http://localhost:9091`. Usa el puerto 9091 para poder correr junto al ejemplo de clase, que usa el 9090. Si sale `Access denied for user 'root'`, la contraseña del paso anterior no es la de su MySQL.
 
 ### 3. Frontend
 
@@ -146,7 +158,7 @@ Reglas principales:
 - Matrículas: no se repite un alumno en la misma sección ni se pasa la capacidad máxima.
 - Si un registro está relacionado con otros (por ejemplo, un curso con notas), no se elimina y la API responde 409.
 
-## Buenas prácticas en Angular
+## Pipes, directivas y validadores propios
 
 - **Servicio por entidad** (`UsuarioService`, `RolService`, `AuthService`, `PortalService`) con `HttpClient`.
 - **Pipes propios:** `rolTexto` (ADMIN → Administrador), `estadoTexto` (Activo/Inactivo) y `filtroUsuarios` (búsqueda por texto y rol en la tabla).
