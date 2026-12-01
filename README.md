@@ -158,7 +158,7 @@ Reglas principales:
 - Matrículas: no se repite un alumno en la misma sección ni se pasa la capacidad máxima.
 - Si un registro está relacionado con otros (por ejemplo, un curso con notas), no se elimina y la API responde 409.
 
-## Buenas prácticas en Angular
+## Pipes, directivas y validadores propios
 
 - **Servicio por entidad** (`UsuarioService`, `RolService`, `AuthService`, `PortalService`) con `HttpClient`.
 - **Pipes propios:** `rolTexto` (ADMIN → Administrador), `estadoTexto` (Activo/Inactivo) y `filtroUsuarios` (búsqueda por texto y rol en la tabla).
