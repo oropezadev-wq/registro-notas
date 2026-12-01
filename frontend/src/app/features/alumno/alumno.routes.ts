@@ -6,5 +6,10 @@ export const ALUMNO_ROUTES: Routes = [
     path: '',
     title: 'Inicio - Alumno',
     loadComponent: () => import('./inicio/inicio-alumno').then(m => m.InicioAlumno)
+  },
+  {
+    path: 'notas',
+    title: 'Mis notas',
+    loadComponent: () => import('./mis-notas/mis-notas').then(m => m.MisNotas)
   }
 ];

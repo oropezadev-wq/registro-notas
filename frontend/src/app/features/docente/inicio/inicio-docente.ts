@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { PortalService } from '../../../core/services/portal.service';
 import { Curso } from '../../../core/models/curso.model';
@@ -6,6 +7,7 @@ import { Curso } from '../../../core/models/curso.model';
 /** Inicio del docente: lista de los cursos que tiene asignados. */
 @Component({
   selector: 'app-inicio-docente',
+  imports: [RouterLink],
   templateUrl: './inicio-docente.html'
 })
 export class InicioDocente implements OnInit {

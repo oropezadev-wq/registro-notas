@@ -14,13 +14,18 @@ interface OpcionMenu {
 const MENU_POR_ROL: Record<NombreRol, OpcionMenu[]> = {
   ADMIN: [
     { texto: 'Inicio', ruta: '/admin', icono: 'bi-house' },
-    { texto: 'Usuarios', ruta: '/admin/usuarios', icono: 'bi-people' }
+    { texto: 'Usuarios', ruta: '/admin/usuarios', icono: 'bi-people' },
+    { texto: 'Secciones', ruta: '/admin/secciones', icono: 'bi-collection' },
+    { texto: 'Cursos', ruta: '/admin/cursos', icono: 'bi-journal-bookmark' },
+    { texto: 'Matrículas', ruta: '/admin/matriculas', icono: 'bi-person-check' },
+    { texto: 'Asignaciones', ruta: '/admin/asignaciones', icono: 'bi-person-workspace' }
   ],
   DOCENTE: [
     { texto: 'Mis cursos', ruta: '/docente', icono: 'bi-journal-text' }
   ],
   ALUMNO: [
-    { texto: 'Mis cursos', ruta: '/alumno', icono: 'bi-journal-text' }
+    { texto: 'Mis cursos', ruta: '/alumno', icono: 'bi-journal-text' },
+    { texto: 'Mis notas', ruta: '/alumno/notas', icono: 'bi-clipboard-data' }
   ]
 };
 

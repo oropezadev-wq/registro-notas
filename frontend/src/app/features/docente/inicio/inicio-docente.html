@@ -18,8 +18,10 @@
             <span class="badge text-bg-light">{{ curso.seccion.periodoAcademico }}</span>
             <p class="text-muted small mt-2 mb-0">{{ curso.descripcion }}</p>
           </div>
-          <div class="card-footer bg-transparent small text-muted">
-            Registro de notas: en desarrollo
+          <div class="card-footer bg-transparent">
+            <a [routerLink]="['/docente/curso', curso.idCurso]" class="btn btn-primary btn-sm">
+              <i class="bi bi-pencil-square me-1"></i>Registrar notas
+            </a>
           </div>
         </div>
       </div>

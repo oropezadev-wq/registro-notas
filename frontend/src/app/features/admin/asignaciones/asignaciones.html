@@ -1,0 +1,103 @@
+<div class="mb-3">
+  <h1 class="h3 mb-0">Asignaciones</h1>
+  <p class="text-muted mb-0 small">Qué docente dicta cada curso</p>
+</div>
+
+<app-mensajes [(exito)]="mensajeExito" [(error)]="mensajeError" />
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header fw-semibold"><i class="bi bi-person-workspace me-1"></i>Nueva asignación</div>
+      <div class="card-body">
+        <form [formGroup]="formulario" (ngSubmit)="asignar()" novalidate>
+          <div class="mb-2">
+            <label for="idDocente" class="form-label">Docente</label>
+            <select id="idDocente" class="form-select" formControlName="idDocente" [class.is-invalid]="invalido('idDocente')">
+              <option [ngValue]="null" disabled>Seleccione un docente</option>
+              @for (d of docentesActivos(); track d.idDocente) {
+                <option [ngValue]="d.idDocente">{{ d.usuario.apellido }}, {{ d.usuario.nombre }}
+                  @if (d.especialidad) { - {{ d.especialidad }} }</option>
+              }
+            </select>
+            @if (invalido('idDocente')) { <div class="texto-error">Seleccione el docente.</div> }
+          </div>
+          <div class="mb-2">
+            <label for="idCurso" class="form-label">Curso</label>
+            <select id="idCurso" class="form-select" formControlName="idCurso" [class.is-invalid]="invalido('idCurso')">
+              <option [ngValue]="null" disabled>Seleccione un curso</option>
+              @for (c of cursosActivos(); track c.idCurso) {
+                <option [ngValue]="c.idCurso">{{ c.nombre }} - {{ c.seccion.nombreSeccion }} ({{ c.seccion.periodoAcademico }})</option>
+              }
+            </select>
+            @if (invalido('idCurso')) { <div class="texto-error">Seleccione el curso.</div> }
+          </div>
+          <button type="submit" class="btn btn-primary w-100 mt-3" [disabled]="guardando()">
+            @if (guardando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
+            Asignar
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <div class="mb-3" style="max-width: 320px">
+          <select class="form-select" aria-label="Filtrar por docente" (change)="filtrarPorDocente($any($event.target).value)">
+            <option value="">Todos los docentes</option>
+            @for (d of docentes(); track d.idDocente) {
+              <option [value]="d.idDocente">{{ d.usuario.apellido }}, {{ d.usuario.nombre }}</option>
+            }
+          </select>
+        </div>
+        @if (cargando()) {
+          <div class="text-center py-4"><span class="spinner-border text-primary"></span></div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover tabla-usuarios mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Docente</th>
+                  <th>Curso</th>
+                  <th>Sección</th>
+                  <th class="d-none d-md-table-cell">Desde</th>
+                  <th>Estado</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (a of asignacionesFiltradas(); track a.idAsignacion) {
+                  <tr [class.text-muted]="!a.estado">
+                    <td>{{ a.docente.usuario.nombre }} {{ a.docente.usuario.apellido }}</td>
+                    <td class="fw-semibold">{{ a.curso.nombre }}</td>
+                    <td>{{ a.curso.seccion.nombreSeccion }}</td>
+                    <td class="d-none d-md-table-cell">{{ a.fechaAsignacion | date: 'dd/MM/yyyy' }}</td>
+                    <td>
+                      <span class="badge" [class.text-bg-success]="a.estado" [class.text-bg-secondary]="!a.estado">
+                        {{ a.estado ? 'Activa' : 'Inactiva' }}
+                      </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                      <button type="button" class="btn btn-sm me-1"
+                              [class.btn-outline-warning]="a.estado" [class.btn-outline-success]="!a.estado"
+                              [title]="a.estado ? 'Desactivar' : 'Reactivar'" (click)="cambiarEstado(a)">
+                        <i class="bi" [class.bi-pause-circle]="a.estado" [class.bi-arrow-counterclockwise]="!a.estado"></i>
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline-danger" title="Eliminar" (click)="eliminar(a)">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="6" class="text-center text-muted py-3">No hay asignaciones para mostrar.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
