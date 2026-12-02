@@ -225,4 +225,4 @@ Todas las capturas están en [docs/capturas](docs/capturas).
 
 - Oropeza Ávila, Wali Jhonatan
 - Lopez Marmanillo, Abraham Sebastiam
-- Espinoza, Rosmery
+- Espinoza Quito, Rosmery
