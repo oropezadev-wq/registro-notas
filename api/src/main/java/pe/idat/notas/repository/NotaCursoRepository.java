@@ -12,4 +12,6 @@ public interface NotaCursoRepository extends JpaRepository<NotaCurso, Integer> {
     List<NotaCurso> findByAlumnoIdAlumnoOrderByCursoIdCursoAscIdNotaAsc(Integer idAlumno);
 
     long countByCursoIdCursoAndAlumnoIdAlumno(Integer idCurso, Integer idAlumno);
+
+    List<NotaCurso> findByCursoIdCursoAndAlumnoIdAlumno(Integer idCurso, Integer idAlumno);
 }

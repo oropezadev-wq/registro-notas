@@ -56,8 +56,18 @@ public class AsignacionCursoController {
     @PutMapping("/{id}")
     public AsignacionCurso actualizar(@PathVariable Integer id, @RequestBody AsignacionCurso datos) {
         AsignacionCurso asignacion = obtener(id);
-        asignacion.setDocente(obtenerDocente(datos.getDocente()));
-        asignacion.setCurso(obtenerCurso(datos.getCurso()));
+        Docente docente = obtenerDocente(datos.getDocente());
+        Curso curso = obtenerCurso(datos.getCurso());
+        boolean quedaActiva = datos.getEstado() != null ? datos.getEstado() : Boolean.TRUE.equals(asignacion.getEstado());
+        boolean cambiaDocenteOCurso = !docente.getIdDocente().equals(asignacion.getDocente().getIdDocente())
+                || !curso.getIdCurso().equals(asignacion.getCurso().getIdCurso());
+        // Al reactivar o mover la asignación no puede quedar repetida con otra activa.
+        if (quedaActiva && (cambiaDocenteOCurso || !Boolean.TRUE.equals(asignacion.getEstado()))
+                && asignacionRepository.existsByDocenteIdDocenteAndCursoIdCursoAndEstadoTrue(docente.getIdDocente(), curso.getIdCurso())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El docente ya tiene asignado ese curso");
+        }
+        asignacion.setDocente(docente);
+        asignacion.setCurso(curso);
         if (datos.getEstado() != null) {
             asignacion.setEstado(datos.getEstado());
         }

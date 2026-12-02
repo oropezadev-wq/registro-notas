@@ -77,9 +77,17 @@ ID_CUR=$(sed -n 's/.*"idCurso":\([0-9]*\).*/\1/p' /tmp/respuesta.json | head -1)
 probar "Crear curso sin sección" 400 POST /cursos "$ADMIN" '{"nombre":"Arte"}'
 probar "Editar curso" 200 PUT "/cursos/$ID_CUR" "$ADMIN" "{\"nombre\":\"Historia del Perú\",\"seccion\":{\"idSeccion\":$ID_SEC},\"estado\":true}"
 probar "Matricular alumno 1 en la sección nueva" 201 POST /matriculas "$ADMIN" "{\"alumno\":{\"idAlumno\":1},\"seccion\":{\"idSeccion\":$ID_SEC}}"
+ID_MAT=$(sed -n 's/.*"idMatricula":\([0-9]*\).*/\1/p' /tmp/respuesta.json)
 probar "Matricular otra vez al mismo alumno" 409 POST /matriculas "$ADMIN" "{\"alumno\":{\"idAlumno\":1},\"seccion\":{\"idSeccion\":$ID_SEC}}"
 probar "Matricular pasando la capacidad máxima" 409 POST /matriculas "$ADMIN" "{\"alumno\":{\"idAlumno\":2},\"seccion\":{\"idSeccion\":$ID_SEC}}"
+probar "Retirar la matrícula del alumno 1" 200 PUT "/matriculas/$ID_MAT" "$ADMIN" '{"estado":false}'
+probar "Matricular al alumno 2 en el cupo liberado" 201 POST /matriculas "$ADMIN" "{\"alumno\":{\"idAlumno\":2},\"seccion\":{\"idSeccion\":$ID_SEC}}"
+probar "Reactivar la matrícula retirada con la sección llena" 409 PUT "/matriculas/$ID_MAT" "$ADMIN" '{"estado":true}'
 probar "Asignar el curso nuevo a la docente 1" 201 POST /asignaciones "$ADMIN" "{\"docente\":{\"idDocente\":1},\"curso\":{\"idCurso\":$ID_CUR}}"
+ID_ASIG=$(sed -n 's/.*"idAsignacion":\([0-9]*\).*/\1/p' /tmp/respuesta.json)
+probar "Desactivar la asignación" 200 PUT "/asignaciones/$ID_ASIG" "$ADMIN" "{\"docente\":{\"idDocente\":1},\"curso\":{\"idCurso\":$ID_CUR},\"estado\":false}"
+probar "Asignar de nuevo el mismo curso a la docente 1" 201 POST /asignaciones "$ADMIN" "{\"docente\":{\"idDocente\":1},\"curso\":{\"idCurso\":$ID_CUR}}"
+probar "Reactivar la asignación vieja (quedaría repetida)" 409 PUT "/asignaciones/$ID_ASIG" "$ADMIN" "{\"docente\":{\"idDocente\":1},\"curso\":{\"idCurso\":$ID_CUR},\"estado\":true}"
 probar "Eliminar un curso con notas (relacionado)" 409 DELETE /cursos/1 "$ADMIN"
 probar "Listar docentes" 200 GET /docentes "$ADMIN"
 probar "Listar alumnos" 200 GET /alumnos "$ADMIN"
@@ -91,6 +99,7 @@ probar "Mis cursos asignados" 200 GET /docente/cursos "$DOCENTE"
 probar "Alumnos de un curso propio" 200 GET /docente/cursos/1/alumnos "$DOCENTE"
 probar "Alumnos de un curso ajeno" 403 GET /docente/cursos/2/alumnos "$DOCENTE"
 probar "Notas de un curso propio" 200 GET "/notas?idCurso=1" "$DOCENTE"
+probar "Registrar nota con peso 50 % (al alumno 1 le quedan 40 %)" 409 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Evaluación 3","calificacion":18,"ponderacion":50}'
 probar "Registrar 3.a nota del alumno 1 en Matemática" 201 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Evaluación 3","calificacion":18,"ponderacion":40}'
 ID_NOTA=$(sed -n 's/.*"idNota":\([0-9]*\).*/\1/p' /tmp/respuesta.json)
 probar "Registrar 4.a nota (máximo 3)" 409 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Evaluación 4","calificacion":18,"ponderacion":10}'
@@ -98,6 +107,7 @@ probar "Registrar calificación mayor a 20" 400 POST /notas "$DOCENTE" '{"idCurs
 probar "Registrar nota de alumno no matriculado en la sección" 400 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":4,"nombreEvaluacion":"Evaluación 1","calificacion":15,"ponderacion":30}'
 probar "Registrar nota en un curso ajeno" 403 POST /notas "$DOCENTE" '{"idCurso":2,"idAlumno":1,"nombreEvaluacion":"Evaluación 2","calificacion":15,"ponderacion":30}'
 probar "Editar la nota registrada" 200 PUT "/notas/$ID_NOTA" "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Examen final","calificacion":17.5,"ponderacion":40}'
+probar "Editar la nota con peso 50 % (suma 110 %)" 409 PUT "/notas/$ID_NOTA" "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Examen final","calificacion":17.5,"ponderacion":50}'
 probar "Eliminar la nota registrada" 204 DELETE "/notas/$ID_NOTA" "$DOCENTE"
 
 echo "== Alumno"

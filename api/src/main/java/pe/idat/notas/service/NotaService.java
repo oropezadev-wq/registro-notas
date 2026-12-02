@@ -11,11 +11,13 @@ import pe.idat.notas.model.Docente;
 import pe.idat.notas.model.NotaCurso;
 import pe.idat.notas.repository.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
  * Reglas de las notas:
  * - Cada alumno tiene como máximo 3 notas por curso.
+ * - La suma de las ponderaciones de un alumno en un curso no pasa de 100 %.
  * - El alumno debe estar matriculado en la sección del curso.
  * - El docente solo registra, edita o elimina notas de los cursos que tiene asignados.
  *   El administrador puede hacerlo en cualquier curso.
@@ -24,6 +26,7 @@ import java.util.List;
 public class NotaService {
 
     public static final int MAXIMO_NOTAS_POR_CURSO = 3;
+    public static final BigDecimal PONDERACION_TOTAL = new BigDecimal("100");
 
     private final NotaCursoRepository notaRepository;
     private final CursoRepository cursoRepository;
@@ -65,6 +68,7 @@ public class NotaService {
                     "El alumno ya tiene " + MAXIMO_NOTAS_POR_CURSO + " notas en este curso (máximo permitido)");
         }
 
+        validarPonderacion(curso.getIdCurso(), alumno.getIdAlumno(), null, datos.ponderacion());
         NotaCurso nota = new NotaCurso();
         nota.setCurso(curso);
         nota.setAlumno(alumno);
@@ -76,6 +80,7 @@ public class NotaService {
     public NotaCurso actualizar(Integer idNota, NotaRequest datos, Authentication sesion) {
         NotaCurso nota = obtenerNota(idNota);
         validarAccesoAlCurso(nota.getCurso().getIdCurso(), sesion);
+        validarPonderacion(nota.getCurso().getIdCurso(), nota.getAlumno().getIdAlumno(), nota.getIdNota(), datos.ponderacion());
         copiarDatos(datos, nota);
         return notaRepository.save(nota);
     }
@@ -90,6 +95,19 @@ public class NotaService {
         nota.setNombreEvaluacion(datos.nombreEvaluacion().trim());
         nota.setCalificacion(datos.calificacion());
         nota.setPonderacion(datos.ponderacion());
+    }
+
+    /** Suma las ponderaciones del alumno en el curso (sin la nota que se edita) más la nueva. */
+    private void validarPonderacion(Integer idCurso, Integer idAlumno, Integer idNotaEditada, BigDecimal nueva) {
+        BigDecimal usada = notaRepository.findByCursoIdCursoAndAlumnoIdAlumno(idCurso, idAlumno).stream()
+                .filter(n -> !n.getIdNota().equals(idNotaEditada))
+                .map(NotaCurso::getPonderacion)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (usada.add(nueva).compareTo(PONDERACION_TOTAL) > 0) {
+            BigDecimal disponible = PONDERACION_TOTAL.subtract(usada).stripTrailingZeros();
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La suma de ponderaciones pasaría de 100 %. Disponible: " + disponible.toPlainString() + " %");
+        }
     }
 
     private void validarAccesoAlCurso(Integer idCurso, Authentication sesion) {

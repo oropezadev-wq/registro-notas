@@ -11,5 +11,25 @@ export const ADMIN_ROUTES: Routes = [
     path: 'usuarios',
     title: 'Usuarios',
     loadComponent: () => import('./usuarios/usuarios').then(m => m.Usuarios)
+  },
+  {
+    path: 'secciones',
+    title: 'Secciones',
+    loadComponent: () => import('./secciones/secciones').then(m => m.Secciones)
+  },
+  {
+    path: 'cursos',
+    title: 'Cursos',
+    loadComponent: () => import('./cursos/cursos').then(m => m.Cursos)
+  },
+  {
+    path: 'matriculas',
+    title: 'Matrículas',
+    loadComponent: () => import('./matriculas/matriculas').then(m => m.Matriculas)
+  },
+  {
+    path: 'asignaciones',
+    title: 'Asignaciones',
+    loadComponent: () => import('./asignaciones/asignaciones').then(m => m.Asignaciones)
   }
 ];

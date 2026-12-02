@@ -28,6 +28,8 @@ class NotaServiceTest {
     private MatriculaRepository matriculaRepository;
     private AsignacionCursoRepository asignacionRepository;
     private NotaService notaService;
+    private Curso curso;
+    private Alumno alumno;
 
     private final Authentication docente = new UsernamePasswordAuthenticationToken(
             "20000001", null, List.of(new SimpleGrantedAuthority("ROLE_DOCENTE")));
@@ -45,10 +47,10 @@ class NotaServiceTest {
 
         Seccion seccion = new Seccion();
         seccion.setIdSeccion(1);
-        Curso curso = new Curso();
+        curso = new Curso();
         curso.setIdCurso(1);
         curso.setSeccion(seccion);
-        Alumno alumno = new Alumno();
+        alumno = new Alumno();
         alumno.setIdAlumno(1);
         Docente d = new Docente();
         d.setIdDocente(1);
@@ -95,5 +97,42 @@ class NotaServiceTest {
                 () -> notaService.registrar(nota(), docente));
 
         assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());
+    }
+
+    @Test
+    void rechazaPonderacionQuePasaDeCien() {
+        when(asignacionRepository.existsByDocenteIdDocenteAndCursoIdCursoAndEstadoTrue(1, 1)).thenReturn(true);
+        when(notaRepository.countByCursoIdCursoAndAlumnoIdAlumno(1, 1)).thenReturn(2L);
+        when(notaRepository.findByCursoIdCursoAndAlumnoIdAlumno(1, 1))
+                .thenReturn(List.of(notaGuardada(10, "30"), notaGuardada(11, "40")));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> notaService.registrar(nota(), docente));
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        assertTrue(error.getReason().contains("Disponible: 30 %"));
+        verify(notaRepository, never()).save(any());
+    }
+
+    @Test
+    void alEditarNoCuentaLaPonderacionDeLaMismaNota() {
+        when(asignacionRepository.existsByDocenteIdDocenteAndCursoIdCursoAndEstadoTrue(1, 1)).thenReturn(true);
+        NotaCurso existente = notaGuardada(10, "60");
+        when(notaRepository.findById(10)).thenReturn(Optional.of(existente));
+        when(notaRepository.findByCursoIdCursoAndAlumnoIdAlumno(1, 1))
+                .thenReturn(List.of(existente, notaGuardada(11, "30")));
+
+        NotaCurso editada = notaService.actualizar(10, nota(), docente);
+
+        assertEquals(0, new BigDecimal("40").compareTo(editada.getPonderacion()));
+    }
+
+    private NotaCurso notaGuardada(int id, String ponderacion) {
+        NotaCurso n = new NotaCurso();
+        n.setIdNota(id);
+        n.setCurso(curso);
+        n.setAlumno(alumno);
+        n.setPonderacion(new BigDecimal(ponderacion));
+        return n;
     }
 }

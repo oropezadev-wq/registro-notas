@@ -1,0 +1,75 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">Mis notas</h1>
+    <p class="text-muted mb-0 small">Evaluaciones y promedio de cada curso</p>
+  </div>
+  @if (!cargando() && promedioGeneral() !== null) {
+    <div class="card px-3 py-2 text-center">
+      <div class="small text-muted">Promedio general</div>
+      <div class="fs-3" [appColorNota]="promedioGeneral()">{{ promedioGeneral() | number: '1.2-2' }}</div>
+    </div>
+  }
+</div>
+
+@if (mensajeError()) {
+  <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i>{{ mensajeError() }}</div>
+}
+
+@if (cargando()) {
+  <div class="text-center py-4"><span class="spinner-border text-primary"></span></div>
+} @else {
+  <div class="row g-3">
+    @for (item of porCurso(); track item.curso.idCurso) {
+      <div class="col-lg-6">
+        <div class="card h-100 tarjeta-curso">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+              <span class="fw-semibold">{{ item.curso.nombre }}</span>
+              <span class="badge text-bg-light ms-1">{{ item.curso.seccion.nombreSeccion }}</span>
+            </div>
+            <span class="badge" [class.text-bg-primary]="(item.promedio | condicionNota) === 'Aprobado'"
+                  [class.text-bg-danger]="(item.promedio | condicionNota) === 'Desaprobado'"
+                  [class.text-bg-secondary]="item.promedio === null">{{ item.promedio | condicionNota }}</span>
+          </div>
+          <div class="card-body">
+            @if (item.notas.length) {
+              <table class="table table-sm mb-2">
+                <thead>
+                  <tr><th>Evaluación</th><th class="text-center">Peso</th><th class="text-center">Nota</th>
+                    <th class="text-end d-none d-sm-table-cell">Fecha</th></tr>
+                </thead>
+                <tbody>
+                  @for (n of item.notas; track n.idNota) {
+                    <tr>
+                      <td>{{ n.nombreEvaluacion }}</td>
+                      <td class="text-center">{{ n.ponderacion | number: '1.0-2' }} %</td>
+                      <td class="text-center"><span [appColorNota]="n.calificacion">{{ n.calificacion | number: '1.0-2' }}</span></td>
+                      <td class="text-end small text-muted d-none d-sm-table-cell">{{ n.fechaRegistro | date: 'dd/MM/yyyy' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="small text-muted">
+                  {{ item.notas.length }} de {{ maximoNotas }} evaluaciones · {{ item.avance }} % del peso evaluado
+                </div>
+                <div>
+                  <span class="small text-muted me-1">Promedio</span>
+                  <span class="fs-4" [appColorNota]="item.notas | promedio">{{ item.notas | promedio | number: '1.2-2' }}</span>
+                </div>
+              </div>
+              <div class="progress mt-2" role="progressbar" aria-label="Peso evaluado"
+                   [attr.aria-valuenow]="item.avance" aria-valuemin="0" aria-valuemax="100" style="height: 6px">
+                <div class="progress-bar" [style.width.%]="item.avance"></div>
+              </div>
+            } @else {
+              <p class="text-muted mb-0">Todavía no hay notas registradas en este curso.</p>
+            }
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <p class="text-muted">No está matriculado en ningún curso.</p>
+    }
+  </div>
+}

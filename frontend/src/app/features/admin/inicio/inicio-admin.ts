@@ -17,6 +17,18 @@ export class InicioAdmin implements OnInit {
   readonly usuarios = signal<Usuario[]>([]);
   readonly mensajeError = signal('');
 
+  /** Accesos a los mantenimientos académicos. */
+  readonly accesos = [
+    { titulo: 'Secciones', ruta: '/admin/secciones', icono: 'bi-collection',
+      descripcion: 'Grupos por periodo académico y su capacidad.' },
+    { titulo: 'Cursos', ruta: '/admin/cursos', icono: 'bi-journal-bookmark',
+      descripcion: 'Cursos que se dictan en cada sección.' },
+    { titulo: 'Matrículas', ruta: '/admin/matriculas', icono: 'bi-person-check',
+      descripcion: 'Matricular, retirar o reactivar alumnos en una sección.' },
+    { titulo: 'Asignaciones', ruta: '/admin/asignaciones', icono: 'bi-person-workspace',
+      descripcion: 'Qué docente dicta cada curso.' }
+  ];
+
   readonly totalActivos = computed(() => this.usuarios().filter(u => u.estado).length);
   readonly totalDocentes = computed(() => this.usuarios().filter(u => u.nombreRol === 'DOCENTE').length);
   readonly totalAlumnos = computed(() => this.usuarios().filter(u => u.nombreRol === 'ALUMNO').length);
