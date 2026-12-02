@@ -1,0 +1,116 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">Reportes</h1>
+    <p class="text-muted mb-0 small">Rendimiento de cada curso por sección</p>
+  </div>
+  <div class="d-flex gap-2 no-imprimir">
+    <select id="filtroPeriodo" class="form-select" aria-label="Periodo académico"
+            [value]="periodo()" (change)="elegirPeriodo($any($event.target).value)">
+      <option value="">Todos los periodos</option>
+      @for (p of periodos(); track p) { <option [value]="p">{{ p }}</option> }
+    </select>
+    <button type="button" class="btn btn-outline-secondary text-nowrap" (click)="imprimir()">
+      <i class="bi bi-printer me-1"></i>Imprimir
+    </button>
+  </div>
+</div>
+
+<app-mensajes [(exito)]="mensajeExito" [(error)]="mensajeError" />
+
+@if (cargando()) {
+  <div class="text-center py-4"><span class="spinner-border text-primary"></span></div>
+} @else {
+  @let t = totales();
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card text-center h-100"><div class="card-body">
+        <div class="fs-3 fw-bold" id="total-cursos">{{ t.cursos }}</div><div class="text-muted small">Cursos activos</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card text-center h-100"><div class="card-body">
+        <div class="fs-3 fw-bold">{{ t.matriculados }}</div><div class="text-muted small">Alumnos matriculados</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card text-center h-100"><div class="card-body">
+        <div class="fs-3" id="promedio-general" [appColorNota]="t.promedio">{{ t.promedio === null ? '-' : (t.promedio | number: '1.2-2') }}</div>
+        <div class="text-muted small">Promedio general</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card text-center h-100"><div class="card-body">
+        <div class="fs-3 fw-bold text-primary">{{ t.porcentajeAprobados === null ? '-' : t.porcentajeAprobados + ' %' }}</div>
+        <div class="text-muted small">Aprobados</div>
+      </div></div>
+    </div>
+  </div>
+
+  @for (s of seccionesFiltradas(); track s.idSeccion) {
+    <div class="card mb-4 reporte-seccion">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-semibold">
+          {{ s.nombre }} <span class="badge text-bg-light ms-1">{{ s.periodo }}</span>
+        </span>
+        <span class="small text-muted">
+          {{ s.matriculados }} matriculados ·
+          promedio <span [appColorNota]="s.promedio">{{ s.promedio === null ? '-' : (s.promedio | number: '1.2-2') }}</span> ·
+          {{ s.porcentajeAprobados === null ? '-' : s.porcentajeAprobados + ' %' }} aprobados
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover tabla-usuarios tabla-reporte mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Curso</th>
+                <th class="d-none d-md-table-cell">Docente</th>
+                <th class="text-center">Evaluados</th>
+                <th class="text-center">Promedio</th>
+                <th class="text-center">Aprob.</th>
+                <th class="text-center">Desaprob.</th>
+                <th class="d-none d-lg-table-cell">% aprobados</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of s.cursos; track c.curso.idCurso) {
+                <tr>
+                  <td>{{ c.curso.nombre }}</td>
+                  <td class="d-none d-md-table-cell">
+                    @if (c.docente) { {{ c.docente }} } @else { <span class="text-muted">Sin docente</span> }
+                  </td>
+                  <td class="text-center">
+                    {{ c.evaluados }}/{{ c.matriculados }}
+                    @if (c.sinNotas > 0) { <div class="small text-muted">{{ c.sinNotas }} sin notas</div> }
+                  </td>
+                  <td class="text-center fw-semibold">
+                    <span [appColorNota]="c.promedio">{{ c.promedio === null ? '-' : (c.promedio | number: '1.2-2') }}</span>
+                  </td>
+                  <td class="text-center text-primary">{{ c.aprobados }}</td>
+                  <td class="text-center text-danger">{{ c.desaprobados }}</td>
+                  <td class="d-none d-lg-table-cell">
+                    @if (c.porcentajeAprobados !== null) {
+                      <div class="progress" role="progressbar" [attr.aria-valuenow]="c.porcentajeAprobados"
+                           aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Aprobados en ' + c.curso.nombre">
+                        <div class="progress-bar" [style.width.%]="c.porcentajeAprobados">{{ c.porcentajeAprobados }} %</div>
+                      </div>
+                    } @else {
+                      <span class="text-muted small">Sin notas</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <div class="alert alert-light border">No hay cursos activos para mostrar.</div>
+  }
+
+  <p class="small text-muted">
+    El promedio de cada alumno es ponderado; el del curso y el de la sección son el promedio de sus alumnos evaluados.
+    Se aprueba con {{ notaAprobatoria }} o más.
+  </p>
+}

@@ -26,7 +26,9 @@ export class InicioAdmin implements OnInit {
     { titulo: 'Matrículas', ruta: '/admin/matriculas', icono: 'bi-person-check',
       descripcion: 'Matricular, retirar o reactivar alumnos en una sección.' },
     { titulo: 'Asignaciones', ruta: '/admin/asignaciones', icono: 'bi-person-workspace',
-      descripcion: 'Qué docente dicta cada curso.' }
+      descripcion: 'Qué docente dicta cada curso.' },
+    { titulo: 'Reportes', ruta: '/admin/reportes', icono: 'bi-bar-chart',
+      descripcion: 'Promedio, aprobados y desaprobados por curso y sección.' }
   ];
 
   readonly totalActivos = computed(() => this.usuarios().filter(u => u.estado).length);

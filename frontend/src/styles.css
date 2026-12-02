@@ -29,3 +29,34 @@ body {
 .tabla-notas .nota-editando {
   background-color: var(--bs-warning-bg-subtle);
 }
+
+/* Reporte: mismas columnas en todas las secciones para poder compararlas. */
+.tabla-reporte {
+  table-layout: fixed;
+  min-width: 34rem;
+}
+
+.tabla-reporte th:nth-child(1) { width: 24%; }
+.tabla-reporte th:nth-child(2) { width: 22%; }
+.tabla-reporte th:nth-child(n+3):nth-child(-n+6) { width: 9%; }
+
+@media (max-width: 991.98px) {
+  .tabla-reporte th:nth-child(1) { width: 34%; }
+}
+
+/* Impresión de reportes: solo el contenido, sin menú ni botones. */
+@media print {
+  .navbar,
+  .no-imprimir {
+    display: none !important;
+  }
+
+  .reporte-seccion {
+    break-inside: avoid;
+  }
+
+  .progress-bar {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
