@@ -77,6 +77,7 @@ probar "Eliminar el rol DOCENTE" 409 DELETE /roles/2 "$ADMIN"
 echo "== Secciones, cursos, matrículas y asignaciones (ADMIN)"
 probar "Crear sección" 201 POST /secciones "$ADMIN" '{"nombreSeccion":"5to A","periodoAcademico":"2026-II","capacidadMaxima":1}'
 ID_SEC=$(sed -n 's/.*"idSeccion":\([0-9]*\).*/\1/p' /tmp/respuesta.json)
+probar "Crear sección repetida (mismo nombre y periodo)" 409 POST /secciones "$ADMIN" '{"nombreSeccion":"4to a","periodoAcademico":"2026-II","capacidadMaxima":30}'
 probar "Crear sección con capacidad 0" 400 POST /secciones "$ADMIN" '{"nombreSeccion":"5to B","periodoAcademico":"2026-II","capacidadMaxima":0}'
 probar "Crear curso en la sección nueva" 201 POST /cursos "$ADMIN" "{\"nombre\":\"Historia\",\"descripcion\":\"Historia del Perú\",\"seccion\":{\"idSeccion\":$ID_SEC}}"
 ID_CUR=$(sed -n 's/.*"idCurso":\([0-9]*\).*/\1/p' /tmp/respuesta.json | head -1)

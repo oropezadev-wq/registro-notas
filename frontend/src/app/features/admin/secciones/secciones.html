@@ -20,16 +20,18 @@
           <div class="mb-2">
             <label for="nombreSeccion" class="form-label">Nombre</label>
             <input id="nombreSeccion" class="form-control" formControlName="nombreSeccion" maxlength="50"
-                   placeholder="Ej.: 5to A" [class.is-invalid]="invalido('nombreSeccion')">
+                   placeholder="Ej.: 5to A" (blur)="ordenarNombre()" [class.is-invalid]="invalido('nombreSeccion')">
             @if (invalido('nombreSeccion')) { <div class="texto-error">Ingrese el nombre de la sección.</div> }
           </div>
           <div class="mb-2">
             <label for="periodoAcademico" class="form-label">Periodo académico</label>
-            <input id="periodoAcademico" class="form-control" formControlName="periodoAcademico" maxlength="20"
-                   placeholder="Ej.: 2026-II" [class.is-invalid]="invalido('periodoAcademico')">
-            @if (invalido('periodoAcademico')) {
-              <div class="texto-error">Use el formato año-periodo, por ejemplo 2026-I o 2026-II.</div>
-            }
+            <select id="periodoAcademico" class="form-select" formControlName="periodoAcademico"
+                    [class.is-invalid]="invalido('periodoAcademico')">
+              @for (periodo of periodos(); track periodo) {
+                <option [value]="periodo">{{ periodo }}</option>
+              }
+            </select>
+            @if (invalido('periodoAcademico')) { <div class="texto-error">Elija el periodo académico.</div> }
           </div>
           <div class="mb-2">
             <label for="capacidadMaxima" class="form-label">Capacidad máxima</label>
