@@ -16,7 +16,7 @@
             <select id="idDocente" class="form-select" formControlName="idDocente" [class.is-invalid]="invalido('idDocente')">
               <option [ngValue]="null" disabled>Seleccione un docente</option>
               @for (d of docentesActivos(); track d.idDocente) {
-                <option [ngValue]="d.idDocente">{{ d.usuario.apellido }}, {{ d.usuario.nombre }}
+                <option [ngValue]="d.idDocente">{{ d.usuario.apellido }}, {{ d.usuario.nombre }} - {{ d.usuario.dni }}
                   @if (d.especialidad) { - {{ d.especialidad }} }</option>
               }
             </select>
@@ -44,8 +44,10 @@
   <div class="col-lg-8">
     <div class="card">
       <div class="card-body">
-        <div class="mb-3" style="max-width: 320px">
-          <select class="form-select" aria-label="Filtrar por docente" (change)="filtrarPorDocente($any($event.target).value)">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <input type="search" class="form-control buscador" placeholder="Buscar docente por DNI o nombre"
+                 aria-label="Buscar docente" (input)="filtroTexto.set($any($event.target).value)">
+          <select class="form-select buscador" aria-label="Filtrar por docente" (change)="filtrarPorDocente($any($event.target).value)">
             <option value="">Todos los docentes</option>
             @for (d of docentes(); track d.idDocente) {
               <option [value]="d.idDocente">{{ d.usuario.apellido }}, {{ d.usuario.nombre }}</option>

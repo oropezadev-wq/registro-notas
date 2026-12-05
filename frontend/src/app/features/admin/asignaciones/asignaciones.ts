@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { coincidePersona } from '../../../core/utils/busqueda';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -36,9 +37,13 @@ export class Asignaciones implements OnInit {
   readonly docentesActivos = computed(() => this.docentes().filter(d => d.usuario.estado));
   readonly cursosActivos = computed(() => this.cursos().filter(c => c.estado));
 
+  /** Texto del buscador: DNI, nombre o apellido del docente. */
+  readonly filtroTexto = signal('');
+
   readonly asignacionesFiltradas = computed(() => {
     const idDocente = this.filtroDocente();
-    return idDocente ? this.asignaciones().filter(a => a.docente.idDocente === idDocente) : this.asignaciones();
+    return this.asignaciones().filter(a =>
+      (!idDocente || a.docente.idDocente === idDocente) && coincidePersona(a.docente.usuario, this.filtroTexto()));
   });
 
   readonly formulario = this.fb.group({

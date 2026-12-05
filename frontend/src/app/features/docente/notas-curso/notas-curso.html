@@ -62,7 +62,7 @@
               <option [ngValue]="null" disabled>Seleccione un alumno</option>
               @for (f of filas(); track f.alumno.idAlumno) {
                 <option [ngValue]="f.alumno.idAlumno">
-                  {{ f.alumno.usuario.apellido }}, {{ f.alumno.usuario.nombre }} ({{ f.notas.length }}/{{ maximoNotas }})
+                  {{ f.alumno.usuario.apellido }}, {{ f.alumno.usuario.nombre }} - {{ f.alumno.usuario.dni }} ({{ f.notas.length }}/{{ maximoNotas }})
                 </option>
               }
             </select>
@@ -120,6 +120,8 @@
 
   <div class="card">
     <div class="card-body">
+      <input type="search" class="form-control buscador mb-3" placeholder="Buscar alumno por DNI o nombre"
+             aria-label="Buscar alumno" (input)="filtroTexto.set($any($event.target).value)">
       <div class="table-responsive">
         <table class="table table-hover tabla-usuarios tabla-notas mb-0">
           <thead class="table-light">
@@ -132,7 +134,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (f of filas(); track f.alumno.idAlumno) {
+            @for (f of filasVisibles(); track f.alumno.idAlumno) {
               <tr>
                 <td class="text-nowrap">
                   {{ f.alumno.usuario.apellido }}, {{ f.alumno.usuario.nombre }}
@@ -151,7 +153,7 @@
                         <div class="small text-muted text-truncate">{{ n.nombreEvaluacion }} · {{ n.ponderacion | number: '1.0-2' }}%</div>
                       </div>
                     } @else {
-                      <span class="text-muted">-</span>
+                      <span class="small text-muted">Pendiente</span>
                     }
                   </td>
                 }
@@ -172,7 +174,9 @@
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="7" class="text-center text-muted py-3">No hay alumnos matriculados en esta sección.</td></tr>
+              <tr><td colspan="7" class="text-center text-muted py-3">
+                {{ filtroTexto() ? 'Ningún alumno coincide con la búsqueda.' : 'No hay alumnos matriculados en esta sección.' }}
+              </td></tr>
             }
           </tbody>
         </table>
