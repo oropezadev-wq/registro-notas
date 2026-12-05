@@ -9,10 +9,14 @@ import pe.idat.notas.model.Rol;
 import pe.idat.notas.repository.RolRepository;
 
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/roles")
 public class RolController {
+
+    /** Los permisos (Spring Security y guards de Angular) dependen de estos nombres. */
+    private static final Set<String> ROLES_BASE = Set.of("ADMIN", "DOCENTE", "ALUMNO");
 
     private final RolRepository rolRepository;
 
@@ -39,6 +43,10 @@ public class RolController {
     @PutMapping("/{id}")
     public Rol actualizar(@PathVariable Integer id, @Valid @RequestBody Rol datos) {
         Rol rol = obtener(id);
+        if (ROLES_BASE.contains(rol.getNombreRol()) && !rol.getNombreRol().equals(datos.getNombreRol())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "El rol " + rol.getNombreRol() + " no se puede renombrar: los permisos dependen de su nombre");
+        }
         rol.setNombreRol(datos.getNombreRol());
         rol.setDescripcion(datos.getDescripcion());
         return rolRepository.save(rol);
@@ -46,7 +54,12 @@ public class RolController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
-        rolRepository.delete(obtener(id));
+        Rol rol = obtener(id);
+        if (ROLES_BASE.contains(rol.getNombreRol())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "El rol " + rol.getNombreRol() + " no se puede eliminar: el sistema lo necesita");
+        }
+        rolRepository.delete(rol);
         rolRepository.flush();
         return ResponseEntity.noContent().build();
     }
