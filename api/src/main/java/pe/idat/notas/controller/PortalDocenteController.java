@@ -39,6 +39,7 @@ public class PortalDocenteController {
         Docente docente = docenteDeLaSesion(sesion);
         return asignacionRepository.findByDocenteIdDocenteAndEstadoTrue(docente.getIdDocente()).stream()
                 .map(AsignacionCurso::getCurso)
+                .filter(curso -> Boolean.TRUE.equals(curso.getEstado())) // un curso desactivado ya no se califica
                 .toList();
     }
 

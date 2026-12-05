@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import pe.idat.notas.model.Seccion;
+import pe.idat.notas.repository.MatriculaRepository;
 import pe.idat.notas.repository.SeccionRepository;
 
 import java.util.List;
@@ -15,9 +16,11 @@ import java.util.List;
 public class SeccionController {
 
     private final SeccionRepository seccionRepository;
+    private final MatriculaRepository matriculaRepository;
 
-    public SeccionController(SeccionRepository seccionRepository) {
+    public SeccionController(SeccionRepository seccionRepository, MatriculaRepository matriculaRepository) {
         this.seccionRepository = seccionRepository;
+        this.matriculaRepository = matriculaRepository;
     }
 
     @GetMapping
@@ -39,6 +42,11 @@ public class SeccionController {
     @PutMapping("/{id}")
     public Seccion actualizar(@PathVariable Integer id, @Valid @RequestBody Seccion datos) {
         Seccion seccion = obtener(id);
+        // La capacidad no puede quedar por debajo de los alumnos que ya están matriculados.
+        if (datos.getCapacidadMaxima() < matriculaRepository.countBySeccionIdSeccionAndEstadoTrue(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La capacidad no puede ser menor que los alumnos matriculados en la sección");
+        }
         seccion.setNombreSeccion(datos.getNombreSeccion());
         seccion.setPeriodoAcademico(datos.getPeriodoAcademico());
         seccion.setCapacidadMaxima(datos.getCapacidadMaxima());

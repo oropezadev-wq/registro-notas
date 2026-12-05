@@ -19,6 +19,7 @@ public class Seccion {
     private String nombreSeccion;
 
     @NotBlank(message = "El periodo académico es obligatorio")
+    @Pattern(regexp = "\\d{4}-(I|II|III)", message = "El periodo debe tener el formato 2026-I, 2026-II o 2026-III")
     @Size(max = 20)
     @Column(name = "periodo_academico")
     private String periodoAcademico;
