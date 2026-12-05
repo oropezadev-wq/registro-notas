@@ -91,7 +91,7 @@ mvnw.cmd spring-boot:run      # Windows
 ./mvnw spring-boot:run        # Linux o Mac
 ```
 
-Queda en `http://localhost:9091`. Usa el puerto 9091 para poder correr junto al ejemplo de clase, que usa el 9090. Si sale `Access denied for user 'root'`, la contraseña del paso anterior no es la de su MySQL.
+Queda en `http://localhost:9091`: al abrir esa dirección en el navegador muestra que la API está activa y la dirección de la aplicación. Los datos (`/api/...`) piden el token, así que abrirlos directo en el navegador da 401; la aplicación se usa en `http://localhost:4200`. Usa el puerto 9091 para poder correr junto al ejemplo de clase, que usa el 9090. Si sale `Access denied for user 'root'`, la contraseña del paso anterior no es la de su MySQL.
 
 ### 3. Frontend
 
