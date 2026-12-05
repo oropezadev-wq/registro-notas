@@ -10,21 +10,24 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import pe.idat.notas.repository.UsuarioRepository;
 
 import java.io.IOException;
 import java.util.List;
 
 /**
  * Lee el encabezado "Authorization: Bearer <token>" de cada petición.
- * Si el token es válido, registra al usuario con su rol (ROLE_ADMIN, ROLE_DOCENTE o ROLE_ALUMNO).
+ * Si el token es válido y el usuario sigue activo, lo registra con su rol (ROLE_ADMIN, ROLE_DOCENTE o ROLE_ALUMNO).
  */
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final UsuarioRepository usuarioRepository;
 
-    public JwtFilter(JwtUtil jwtUtil) {
+    public JwtFilter(JwtUtil jwtUtil, UsuarioRepository usuarioRepository) {
         this.jwtUtil = jwtUtil;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Override
@@ -36,6 +39,13 @@ public class JwtFilter extends OncePerRequestFilter {
             String token = encabezado.substring(7);
             try {
                 Claims datos = jwtUtil.leerToken(token);
+                // Si el administrador desactivó al usuario, su token deja de servir aunque no haya vencido.
+                boolean activo = usuarioRepository.findByDni(datos.getSubject())
+                        .map(u -> Boolean.TRUE.equals(u.getEstado()))
+                        .orElse(false);
+                if (!activo) {
+                    throw new IllegalStateException("Usuario desactivado");
+                }
                 String rol = datos.get("rol", String.class);
                 UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                         datos.getSubject(), null, List.of(new SimpleGrantedAuthority("ROLE_" + rol)));
