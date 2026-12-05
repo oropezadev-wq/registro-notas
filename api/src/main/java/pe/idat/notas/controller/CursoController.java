@@ -5,9 +5,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import pe.idat.notas.model.Alumno;
 import pe.idat.notas.model.Curso;
+import pe.idat.notas.model.Matricula;
 import pe.idat.notas.model.Seccion;
 import pe.idat.notas.repository.CursoRepository;
+import pe.idat.notas.repository.MatriculaRepository;
 import pe.idat.notas.repository.SeccionRepository;
 
 import java.util.List;
@@ -19,10 +22,13 @@ public class CursoController {
 
     private final CursoRepository cursoRepository;
     private final SeccionRepository seccionRepository;
+    private final MatriculaRepository matriculaRepository;
 
-    public CursoController(CursoRepository cursoRepository, SeccionRepository seccionRepository) {
+    public CursoController(CursoRepository cursoRepository, SeccionRepository seccionRepository,
+                           MatriculaRepository matriculaRepository) {
         this.cursoRepository = cursoRepository;
         this.seccionRepository = seccionRepository;
+        this.matriculaRepository = matriculaRepository;
     }
 
     @GetMapping
@@ -33,6 +39,15 @@ public class CursoController {
     @GetMapping("/{id}")
     public Curso buscar(@PathVariable Integer id) {
         return obtener(id);
+    }
+
+    /** Alumnos matriculados en la sección del curso: el administrador los usa para registrar notas. */
+    @GetMapping("/{id}/alumnos")
+    public List<Alumno> alumnosDelCurso(@PathVariable Integer id) {
+        Curso curso = obtener(id);
+        return matriculaRepository.findBySeccionIdSeccionAndEstadoTrue(curso.getSeccion().getIdSeccion()).stream()
+                .map(Matricula::getAlumno)
+                .toList();
     }
 
     @PostMapping

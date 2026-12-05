@@ -1,4 +1,6 @@
-<a routerLink="/docente" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Mis cursos</a>
+<a [routerLink]="esAdmin ? '/admin/notas' : '/docente'" class="small text-decoration-none">
+  <i class="bi bi-arrow-left me-1"></i>{{ esAdmin ? 'Todos los cursos' : 'Mis cursos' }}
+</a>
 
 <div class="d-flex flex-wrap align-items-baseline gap-2 mt-1 mb-3">
   <h1 class="h3 mb-0">{{ curso()?.nombre ?? 'Notas del curso' }}</h1>

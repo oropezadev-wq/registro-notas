@@ -112,6 +112,9 @@ probar "Registrar 4.a nota (máximo 3)" 409 POST /notas "$DOCENTE" '{"idCurso":1
 probar "Registrar calificación mayor a 20" 400 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":3,"nombreEvaluacion":"Evaluación 2","calificacion":21,"ponderacion":30}'
 probar "Registrar nota de alumno no matriculado en la sección" 400 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":4,"nombreEvaluacion":"Evaluación 1","calificacion":15,"ponderacion":30}'
 probar "Registrar nota en un curso ajeno" 403 POST /notas "$DOCENTE" '{"idCurso":2,"idAlumno":1,"nombreEvaluacion":"Evaluación 2","calificacion":15,"ponderacion":30}'
+probar "El administrador ve los alumnos de cualquier curso" 200 GET /cursos/2/alumnos "$ADMIN"
+probar "El docente no entra a la ruta de alumnos del administrador" 403 GET /cursos/2/alumnos "$DOCENTE"
+probar "El administrador registra nota en cualquier curso" 201 POST /notas "$ADMIN" '{"idCurso":2,"idAlumno":3,"nombreEvaluacion":"Evaluación 1","calificacion":14,"ponderacion":30}'
 probar "Editar la nota registrada" 200 PUT "/notas/$ID_NOTA" "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Examen final","calificacion":17.5,"ponderacion":40}'
 probar "Editar la nota con peso 50 % (suma 110 %)" 409 PUT "/notas/$ID_NOTA" "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Examen final","calificacion":17.5,"ponderacion":50}'
 probar "Eliminar la nota registrada" 204 DELETE "/notas/$ID_NOTA" "$DOCENTE"

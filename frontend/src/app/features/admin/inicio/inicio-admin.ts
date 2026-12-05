@@ -27,6 +27,8 @@ export class InicioAdmin implements OnInit {
       descripcion: 'Matricular, retirar o reactivar alumnos en una sección.' },
     { titulo: 'Asignaciones', ruta: '/admin/asignaciones', icono: 'bi-person-workspace',
       descripcion: 'Qué docente dicta cada curso.' },
+    { titulo: 'Notas', ruta: '/admin/notas', icono: 'bi-pencil-square',
+      descripcion: 'Registrar, editar o eliminar notas de cualquier curso.' },
     { titulo: 'Roles', ruta: '/admin/roles', icono: 'bi-shield-lock',
       descripcion: 'Roles del sistema y cuántos usuarios tiene cada uno.' },
     { titulo: 'Reportes', ruta: '/admin/reportes', icono: 'bi-bar-chart',
