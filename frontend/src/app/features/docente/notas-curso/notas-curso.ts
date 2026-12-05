@@ -18,6 +18,7 @@ import {
 import { CondicionNotaPipe } from '../../../shared/pipes/condicion-nota.pipe';
 import { ColorNotaDirective } from '../../../shared/directives/color-nota.directive';
 import { Mensajes } from '../../../shared/components/mensajes';
+import { coincidePersona } from '../../../core/utils/busqueda';
 
 /** Fila de la tabla: un alumno con sus notas del curso. */
 interface FilaAlumno {
@@ -71,6 +72,10 @@ export class NotasCurso implements OnInit {
       })
       .sort((a, b) => a.alumno.usuario.apellido.localeCompare(b.alumno.usuario.apellido));
   });
+
+  /** Texto del buscador de la tabla: DNI, nombre o apellido del alumno. */
+  readonly filtroTexto = signal('');
+  readonly filasVisibles = computed(() => this.filas().filter(f => coincidePersona(f.alumno.usuario, this.filtroTexto())));
 
   readonly resumen = computed(() => {
     const promedios = this.filas().map(f => f.promedio).filter((p): p is number => p !== null);

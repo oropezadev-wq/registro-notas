@@ -29,6 +29,7 @@ export class MisNotas implements OnInit {
   private portalService = inject(PortalService);
 
   readonly maximoNotas = MAXIMO_NOTAS;
+  readonly evaluaciones = Array.from({ length: MAXIMO_NOTAS }, (_, i) => i);
   readonly cursos = signal<Curso[]>([]);
   readonly notas = signal<NotaCurso[]>([]);
   readonly cargando = signal(true);

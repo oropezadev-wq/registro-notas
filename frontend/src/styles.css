@@ -60,3 +60,8 @@ body {
     print-color-adjust: exact;
   }
 }
+
+/* Buscadores y filtros sobre las tablas */
+.buscador {
+  max-width: 320px;
+}
