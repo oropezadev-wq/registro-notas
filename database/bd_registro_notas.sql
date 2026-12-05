@@ -7,6 +7,9 @@
 --   docentes      -> docente123
 --   alumnos       -> alumno123
 
+-- Las tildes se envían en UTF-8 aunque el cliente use otra codificación por defecto.
+SET NAMES utf8mb4;
+
 DROP DATABASE IF EXISTS bd_registro_notas;
 CREATE DATABASE bd_registro_notas CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci;
 USE bd_registro_notas;

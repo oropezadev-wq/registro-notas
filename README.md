@@ -68,7 +68,7 @@ Con XAMPP: encender MySQL, entrar a phpMyAdmin, pestaña **Importar** y elegir e
 
 ```bash
 docker run -d --name mysql-notas -p 3306:3306 -e MYSQL_ROOT_PASSWORD=admin mysql:8.4
-docker exec -i mysql-notas mysql -uroot -padmin < database/bd_registro_notas.sql
+docker exec -i mysql-notas mysql --default-character-set=utf8mb4 -uroot -padmin < database/bd_registro_notas.sql
 ```
 </details>
 
@@ -155,13 +155,15 @@ Reglas principales:
 - "Eliminar" un usuario lo **desactiva** (`estado = 0`): ya no puede iniciar sesión, pero se conservan sus notas y matrículas. El administrador no puede desactivarse a sí mismo.
 - El DNI y el rol no se cambian al editar. La contraseña se cambia solo si se escribe una nueva.
 - Notas: máximo **3 por alumno en cada curso**, calificación de 0 a 20, ponderación de 1 a 100 % y la **suma de ponderaciones del alumno en el curso no pasa de 100 %**. El alumno debe estar matriculado en la sección del curso y el docente solo registra notas en los cursos que tiene asignados.
+- Secciones: el periodo tiene el formato `2026-I`, `2026-II` o `2026-III` y la capacidad no puede bajar de los alumnos ya matriculados.
 - Matrículas: no se repite un alumno en la misma sección ni se pasa la capacidad máxima, tampoco al reactivar una matrícula retirada.
+- El docente solo ve sus cursos activos: un curso desactivado deja de aparecer en su portal.
 - Asignaciones: un docente no tiene dos veces el mismo curso activo, tampoco al reactivar una asignación.
 - Si un registro está relacionado con otros (por ejemplo, un curso con notas), no se elimina y la API responde 409.
 
 ## Pipes, directivas y validadores propios
 
-- **Servicio por entidad** con `HttpClient`: `UsuarioService`, `RolService`, `SeccionService`, `CursoService`, `MatriculaService`, `AsignacionService`, `NotaService`, `AlumnoService`, `DocenteService`, `AuthService` y `PortalService`. Los CRUD heredan de `CrudService<T, R>` (`core/services/crud.service.ts`), que arma listar, buscar, crear, actualizar y eliminar sobre `/api/{recurso}`.
+- **Servicio por entidad** con `HttpClient`: `UsuarioService`, `RolService`, `SeccionService`, `CursoService`, `MatriculaService`, `AsignacionService`, `NotaService`, `AlumnoService`, `DocenteService`, `AuthService` y `PortalService`. `SeccionService`, `CursoService`, `MatriculaService` y `AsignacionService` heredan de `CrudService<T, R>` (`core/services/crud.service.ts`), que arma listar, buscar, crear, actualizar y eliminar sobre `/api/{recurso}`. `UsuarioService` y `NotaService` tienen métodos propios porque sus operaciones son distintas (desactivar un usuario, listar notas por curso).
 - **Pipes propios:** `rolTexto` (ADMIN → Administrador), `estadoTexto` (Activo/Inactivo), `filtroUsuarios` (búsqueda por texto y rol), `promedio` (promedio ponderado de una lista de notas) y `condicionNota` (Aprobado, Desaprobado o Sin notas).
 - **Directivas propias:** `appSoloNumeros` (solo dígitos en DNI y teléfono) y `appColorNota` (pinta la nota en azul si aprueba y en rojo si desaprueba).
 - **Validadores propios:** texto sin solo espacios, fecha de nacimiento pasada, periodo académico (`2026-I`, `2026-II`), máximo 2 decimales, peso disponible de la nota y validadores asíncronos que consultan a la API si el DNI o el correo ya existen.
@@ -191,7 +193,7 @@ Ejemplo: 15 (30 %), 17 (30 %) y 18 (40 %) → (450 + 510 + 720) / 100 = **16.80*
 
 Las pruebas funcionales cubren: login correcto e incorrecto, acceso sin token (401) y con rol sin permiso (403), CRUD de usuarios con DNI y correo repetidos, desactivación, secciones con formato de periodo, cursos con filtro por sección, matrículas con capacidad máxima, retiro y reactivación, asignaciones repetidas, notas con el máximo de 3, la suma de pesos hasta 100 % y cursos ajenos, promedio ponderado recalculado al registrar, editar y eliminar, consulta de notas del alumno, reportes por curso y sección con filtro por periodo e impresión, redirecciones de los guards, página 404, vencimiento del token y vista en celular.
 
-Las pruebas de navegador modifican datos: antes de cada una se vuelve a cargar `database/bd_registro_notas.sql`.
+Las pruebas de navegador modifican datos: antes de cada una se vuelve a cargar `database/bd_registro_notas.sql`. También guardan capturas en `docs/capturas` y reemplazan las del repositorio; para guardarlas en otra carpeta se pasa la ruta al final, por ejemplo `npm run prueba -- C:/temp/capturas`.
 
 ### Capturas
 
