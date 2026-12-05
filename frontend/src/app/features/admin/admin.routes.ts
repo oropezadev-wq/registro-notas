@@ -33,6 +33,11 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./asignaciones/asignaciones').then(m => m.Asignaciones)
   },
   {
+    path: 'roles',
+    title: 'Roles',
+    loadComponent: () => import('./roles/roles').then(m => m.Roles)
+  },
+  {
     path: 'reportes',
     title: 'Reportes',
     loadComponent: () => import('./reportes/reportes').then(m => m.Reportes)

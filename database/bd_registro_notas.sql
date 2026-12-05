@@ -176,6 +176,7 @@ INSERT INTO nota_curso (id_curso, id_alumno, nombre_evaluacion, calificacion, po
 (2, 1, 'Evaluación 1', 16.00, 50.00),
 (2, 2, 'Evaluación 1', 11.00, 50.00),
 (3, 3, 'Evaluación 1', 13.00, 40.00),
+(3, 2, 'Evaluación 1', 08.00, 40.00),
 (4, 4, 'Evaluación 1', 19.00, 30.00),
 (4, 5, 'Evaluación 1', 10.50, 30.00),
 (5, 6, 'Evaluación 1', 14.00, 50.00);

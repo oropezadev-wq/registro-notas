@@ -61,12 +61,18 @@ probar "Crear con DNI de 7 dígitos" 400 POST /usuarios "$ADMIN" '{"dni":"123456
 probar "Crear sin contraseña" 400 POST /usuarios "$ADMIN" '{"dni":"20000011","nombre":"Otro","apellido":"Otro","email":"y@colegio.edu.pe","idRol":3}'
 probar "Editar el docente nuevo (sin cambiar contraseña)" 200 PUT "/usuarios/$ID_NUEVO" "$ADMIN" '{"dni":"20000009","nombre":"Rosa María","apellido":"León Prado","email":"rleon@colegio.edu.pe","idRol":2,"especialidad":"Historia del Perú","telefono":"987000111"}'
 probar "El docente nuevo inicia sesión con su contraseña original" 200 POST /auth/login "" '{"dni":"20000009","contrasena":"docente123"}'
+DOCENTE_NUEVO=$(token_de 20000009 docente123)
+probar "El docente nuevo entra a su portal con su token" 200 GET /docente/cursos "$DOCENTE_NUEVO"
 probar "Consultar si existe un DNI" 200 GET /usuarios/existe-dni/20000009 "$ADMIN"
 grep -q true /tmp/respuesta.json && echo "OK     existe-dni responde true" || { FALLAS=$((FALLAS + 1)); echo "FALLA  existe-dni"; }
 probar "Desactivar (eliminar) el docente nuevo" 204 DELETE "/usuarios/$ID_NUEVO" "$ADMIN"
 probar "Un usuario desactivado no puede iniciar sesión" 401 POST /auth/login "" '{"dni":"20000009","contrasena":"docente123"}'
+probar "El token de un usuario desactivado deja de servir al instante" 401 GET /docente/cursos "$DOCENTE_NUEVO"
 probar "El administrador no puede desactivarse a sí mismo" 400 DELETE /usuarios/1 "$ADMIN"
 probar "Listar roles" 200 GET /roles "$ADMIN"
+probar "Editar la descripción del rol ALUMNO" 200 PUT /roles/3 "$ADMIN" '{"nombreRol":"ALUMNO","descripcion":"Estudiante matriculado en una sección"}'
+probar "Renombrar el rol ADMIN (los permisos dependen del nombre)" 409 PUT /roles/1 "$ADMIN" '{"nombreRol":"JEFE","descripcion":"Otro nombre"}'
+probar "Eliminar el rol DOCENTE" 409 DELETE /roles/2 "$ADMIN"
 
 echo "== Secciones, cursos, matrículas y asignaciones (ADMIN)"
 probar "Crear sección" 201 POST /secciones "$ADMIN" '{"nombreSeccion":"5to A","periodoAcademico":"2026-II","capacidadMaxima":1}'

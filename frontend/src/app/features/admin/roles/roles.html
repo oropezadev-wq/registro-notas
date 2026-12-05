@@ -1,0 +1,63 @@
+<div class="mb-3">
+  <h1 class="h3 mb-0">Roles</h1>
+  <p class="text-muted mb-0 small">Cada rol define qué pantallas y servicios de la API puede usar el usuario</p>
+</div>
+
+<app-mensajes [(exito)]="mensajeExito" [(error)]="mensajeError" />
+
+<div class="alert alert-light border small">
+  <i class="bi bi-shield-lock me-1"></i>
+  Los nombres ADMIN, DOCENTE y ALUMNO son fijos: los guards de Angular y la API dan los permisos según ese nombre.
+  Por eso aquí solo se edita la descripción.
+</div>
+
+<div class="card">
+  <div class="card-body">
+    @if (cargando()) {
+      <div class="text-center py-4"><span class="spinner-border text-primary"></span></div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover tabla-usuarios mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Rol</th>
+              <th>Descripción</th>
+              <th>Usuarios activos</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of roles(); track r.idRol) {
+              <tr>
+                <td class="fw-semibold text-nowrap">{{ r.nombreRol | rolTexto }} <span class="text-muted small">({{ r.nombreRol }})</span></td>
+                <td>
+                  @if (editando()?.idRol === r.idRol) {
+                    <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate class="d-flex gap-2">
+                      <input id="descripcionRol" class="form-control form-control-sm" formControlName="descripcion"
+                             maxlength="200" [class.is-invalid]="invalido()">
+                      <button type="submit" class="btn btn-sm btn-primary" [disabled]="guardando()">Guardar</button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelar()">Cancelar</button>
+                    </form>
+                    @if (invalido()) { <div class="texto-error">Escriba una descripción.</div> }
+                  } @else {
+                    {{ r.descripcion || '—' }}
+                  }
+                </td>
+                <td>{{ usuariosPorRol().get(r.idRol) ?? 0 }}</td>
+                <td class="text-end">
+                  @if (editando()?.idRol !== r.idRol) {
+                    <button type="button" class="btn btn-sm btn-outline-primary" title="Editar descripción" (click)="editar(r)">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="text-center text-muted py-3">No hay roles registrados.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

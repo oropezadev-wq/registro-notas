@@ -150,6 +150,24 @@ await page.waitForURL(/motivo=expirada/, { timeout: 8000 });
 revisar(await page.locator('text=Su sesión expiró').isVisible(), 'Al vencer el token la sesión se cierra sola y avisa');
 await page.screenshot({ path: `${CAPTURAS}/11-sesion-expirada.png` });
 
+// 13b. Roles: se listan los 3 roles y se edita la descripción (el nombre es fijo)
+await login('10000001', 'admin123');
+await page.waitForURL(/\/admin$/);
+await page.goto(`${BASE}/admin/roles`);
+await page.locator('tbody tr').first().waitFor();
+revisar(await page.locator('tbody tr').count() === 3, 'La pantalla de roles lista ADMIN, DOCENTE y ALUMNO');
+await page.locator('tbody tr').filter({ hasText: /\(ALUMNO\)/ }).locator('button[title="Editar descripción"]').click();
+await page.fill('#descripcionRol', 'Estudiante matriculado en una sección');
+await page.click('button:has-text("Guardar")');
+await page.locator('.alert-success').waitFor();
+revisar((await page.locator('.alert-success').innerText()).includes('ALUMNO'), 'Se edita la descripción del rol ALUMNO');
+const descripcionNueva = await page.locator('tbody tr:has-text("Estudiante matriculado en una sección")')
+  .waitFor({ timeout: 5000 }).then(() => true, () => false);
+revisar(descripcionNueva, 'La tabla muestra la descripción nueva');
+await page.screenshot({ path: `${CAPTURAS}/21-roles.png` });
+await page.click('button:has-text("Salir")');
+await page.waitForURL(/\/login/);
+
 // 14. Celular
 await page.setViewportSize({ width: 390, height: 844 });
 await login('10000001', 'admin123');

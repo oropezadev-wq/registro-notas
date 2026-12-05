@@ -6,6 +6,12 @@ export interface Rol {
   descripcion: string | null;
 }
 
+/** Datos que se envían al editar un rol. */
+export interface RolRequest {
+  nombreRol: NombreRol;
+  descripcion: string;
+}
+
 /** Usuario como lo devuelve GET /api/usuarios (sin contraseña). */
 export interface Usuario {
   idUsuario: number;
