@@ -33,6 +33,17 @@ export const ADMIN_ROUTES: Routes = [
     loadComponent: () => import('./asignaciones/asignaciones').then(m => m.Asignaciones)
   },
   {
+    path: 'notas',
+    title: 'Notas',
+    loadComponent: () => import('./notas/notas-admin').then(m => m.NotasAdmin)
+  },
+  {
+    // Misma pantalla de notas que usa el docente; el administrador puede abrir cualquier curso.
+    path: 'notas/:idCurso',
+    title: 'Notas del curso',
+    loadComponent: () => import('../docente/notas-curso/notas-curso').then(m => m.NotasCurso)
+  },
+  {
     path: 'roles',
     title: 'Roles',
     loadComponent: () => import('./roles/roles').then(m => m.Roles)

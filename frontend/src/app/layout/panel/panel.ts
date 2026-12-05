@@ -19,6 +19,7 @@ const MENU_POR_ROL: Record<NombreRol, OpcionMenu[]> = {
     { texto: 'Cursos', ruta: '/admin/cursos', icono: 'bi-journal-bookmark' },
     { texto: 'Matrículas', ruta: '/admin/matriculas', icono: 'bi-person-check' },
     { texto: 'Asignaciones', ruta: '/admin/asignaciones', icono: 'bi-person-workspace' },
+    { texto: 'Notas', ruta: '/admin/notas', icono: 'bi-pencil-square' },
     { texto: 'Roles', ruta: '/admin/roles', icono: 'bi-shield-lock' },
     { texto: 'Reportes', ruta: '/admin/reportes', icono: 'bi-bar-chart' }
   ],

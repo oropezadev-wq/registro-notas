@@ -40,7 +40,7 @@ const filas = () => page.locator('tbody tr').count();
 await login('10000001', 'admin123');
 await page.waitForURL(/\/admin$/);
 await page.locator('h2:has-text("Matrículas")').waitFor();
-revisar(await page.locator('.card-body a:has-text("Abrir")').count() === 7, 'Inicio admin tiene acceso a usuarios, los 4 mantenimientos, roles y reportes');
+revisar(await page.locator('.card-body a:has-text("Abrir")').count() === 8, 'Inicio admin tiene acceso a usuarios, los 4 mantenimientos, notas, roles y reportes');
 revisar(await page.locator('a.nav-link:has-text("Asignaciones")').isVisible(), 'El menú del admin muestra Asignaciones');
 
 // Secciones
@@ -127,6 +127,22 @@ await page.click('button:has-text("Asignar")');
 await page.locator('.alert-danger').waitFor();
 revisar((await page.locator('.alert-danger').innerText()).includes('ya tiene asignado'), 'Avisa si el docente ya tiene ese curso');
 await page.screenshot({ path: `${CAPTURAS}/16-asignaciones.png`, fullPage: true });
+
+// El administrador también registra notas, en cualquier curso.
+await page.goto(`${BASE}/admin/notas`);
+await page.locator('tbody tr:has-text("Comunicación")').first().waitFor();
+revisar(await filas() >= 5, 'El administrador ve todos los cursos activos para registrar notas');
+await page.locator('tbody tr:has-text("Comunicación") a:has-text("Notas")').first().click();
+await page.waitForURL(/\/admin\/notas\/\d+$/);
+const filaAdmin = page.locator('tbody tr:has-text("30000003")');
+await filaAdmin.waitFor();
+await filaAdmin.locator('button[title="Agregar nota"]').click();
+await page.fill('#calificacion', '14');
+await page.click('button:has-text("Registrar nota")');
+await page.locator('.alert-success').waitFor();
+revisar((await textoExito()).includes('Evaluación 1'), 'El administrador registra una nota en un curso de otro docente');
+revisar(await aparece('a:has-text("Todos los cursos")'), 'Desde las notas, el administrador vuelve a la lista de todos los cursos');
+await page.screenshot({ path: `${CAPTURAS}/22-notas-administrador.png`, fullPage: true });
 await page.click('button:has-text("Salir")');
 
 // ---------- Docente ----------

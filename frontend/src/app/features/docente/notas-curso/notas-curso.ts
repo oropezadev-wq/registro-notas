@@ -3,8 +3,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { Observable, forkJoin, map } from 'rxjs';
 import { PortalService } from '../../../core/services/portal.service';
+import { CursoService } from '../../../core/services/curso.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { NotaService } from '../../../core/services/nota.service';
 import { Curso } from '../../../core/models/curso.model';
 import { Alumno, NotaCurso, NotaRequest } from '../../../core/models/academico.model';
@@ -26,7 +28,7 @@ interface FilaAlumno {
 }
 
 /**
- * Registro de notas de un curso del docente.
+ * Registro de notas de un curso. La usan el docente (sus cursos) y el administrador (cualquier curso).
  * Cada alumno tiene hasta 3 evaluaciones; la suma de sus ponderaciones no pasa de 100 %.
  * El promedio es ponderado sobre las notas registradas.
  */
@@ -39,6 +41,7 @@ export class NotasCurso implements OnInit {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private portalService = inject(PortalService);
+  private cursoService = inject(CursoService);
   private notaService = inject(NotaService);
   private destroyRef = inject(DestroyRef);
 
@@ -46,6 +49,8 @@ export class NotasCurso implements OnInit {
   readonly notaAprobatoria = NOTA_APROBATORIA;
   readonly evaluaciones = Array.from({ length: MAXIMO_NOTAS }, (_, i) => i);
   readonly idCurso = Number(this.route.snapshot.paramMap.get('idCurso'));
+  /** El administrador entra desde /admin/notas; el docente, desde /docente. */
+  readonly esAdmin = inject(AuthService).tieneRol(['ADMIN']);
 
   readonly curso = signal<Curso | null>(null);
   readonly alumnos = signal<Alumno[]>([]);
@@ -116,13 +121,17 @@ export class NotasCurso implements OnInit {
 
   cargar(): void {
     this.cargando.set(true);
-    forkJoin({
-      cursos: this.portalService.cursosDelDocente(),
-      alumnos: this.portalService.alumnosDelCurso(this.idCurso),
-      notas: this.notaService.listarPorCurso(this.idCurso)
-    }).subscribe({
-      next: ({ cursos, alumnos, notas }) => {
-        this.curso.set(cursos.find(c => c.idCurso === this.idCurso) ?? null);
+    // El docente usa su portal; el administrador consulta el curso directamente.
+    const curso: Observable<Curso | null> = this.esAdmin
+      ? this.cursoService.buscar(this.idCurso)
+      : this.portalService.cursosDelDocente().pipe(map(cursos => cursos.find(c => c.idCurso === this.idCurso) ?? null));
+    const alumnos = this.esAdmin
+      ? this.cursoService.alumnosDelCurso(this.idCurso)
+      : this.portalService.alumnosDelCurso(this.idCurso);
+
+    forkJoin({ curso, alumnos, notas: this.notaService.listarPorCurso(this.idCurso) }).subscribe({
+      next: ({ curso, alumnos, notas }) => {
+        this.curso.set(curso);
         this.alumnos.set(alumnos);
         this.notas.set(notas);
         this.cargando.set(false);
