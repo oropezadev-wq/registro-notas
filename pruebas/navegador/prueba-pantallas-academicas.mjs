@@ -40,7 +40,7 @@ const filas = () => page.locator('tbody tr').count();
 await login('10000001', 'admin123');
 await page.waitForURL(/\/admin$/);
 await page.locator('h2:has-text("Matrículas")').waitFor();
-revisar(await page.locator('.card-body a:has-text("Abrir")').count() === 5, 'Inicio admin tiene acceso a usuarios y a los 4 mantenimientos');
+revisar(await page.locator('.card-body a:has-text("Abrir")').count() === 6, 'Inicio admin tiene acceso a usuarios, los 4 mantenimientos y reportes');
 revisar(await page.locator('a.nav-link:has-text("Asignaciones")').isVisible(), 'El menú del admin muestra Asignaciones');
 
 // Secciones
