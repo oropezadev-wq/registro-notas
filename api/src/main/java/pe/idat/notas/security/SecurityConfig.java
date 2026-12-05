@@ -54,6 +54,8 @@ public class SecurityConfig {
                 // Spring reenvía los errores (403, 404) a /error; se permite para que conserven su código.
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/error").permitAll()
+                // Página de inicio de la API: solo informa que está activa, no entrega datos.
+                .requestMatchers("/").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/docente/**").hasRole("DOCENTE")
                 .requestMatchers("/api/alumno/**").hasRole("ALUMNO")
