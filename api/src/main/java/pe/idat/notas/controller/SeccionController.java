@@ -36,12 +36,20 @@ public class SeccionController {
     @PostMapping
     public ResponseEntity<Seccion> crear(@Valid @RequestBody Seccion seccion) {
         seccion.setIdSeccion(null);
+        if (seccionRepository.existsByNombreSeccionIgnoreCaseAndPeriodoAcademico(
+                seccion.getNombreSeccion().trim(), seccion.getPeriodoAcademico())) {
+            throw repetida(seccion);
+        }
         return ResponseEntity.status(HttpStatus.CREATED).body(seccionRepository.save(seccion));
     }
 
     @PutMapping("/{id}")
     public Seccion actualizar(@PathVariable Integer id, @Valid @RequestBody Seccion datos) {
         Seccion seccion = obtener(id);
+        if (seccionRepository.existsByNombreSeccionIgnoreCaseAndPeriodoAcademicoAndIdSeccionNot(
+                datos.getNombreSeccion().trim(), datos.getPeriodoAcademico(), id)) {
+            throw repetida(datos);
+        }
         // La capacidad no puede quedar por debajo de los alumnos que ya están matriculados.
         if (datos.getCapacidadMaxima() < matriculaRepository.countBySeccionIdSeccionAndEstadoTrue(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -61,6 +69,11 @@ public class SeccionController {
         seccionRepository.delete(obtener(id));
         seccionRepository.flush();
         return ResponseEntity.noContent().build();
+    }
+
+    private ResponseStatusException repetida(Seccion seccion) {
+        return new ResponseStatusException(HttpStatus.CONFLICT,
+                "Ya existe la sección " + seccion.getNombreSeccion().trim() + " en el periodo " + seccion.getPeriodoAcademico());
     }
 
     private Seccion obtener(Integer id) {
