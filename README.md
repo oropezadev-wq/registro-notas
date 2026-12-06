@@ -32,6 +32,8 @@ registro-notas/
 
 ## Base de datos
 
+**Script de la base: [`database/bd_registro_notas.sql`](database/bd_registro_notas.sql)**. Crea la base `bd_registro_notas` con las 9 tablas y carga los datos de prueba; se puede ejecutar varias veces porque borra y vuelve a crear la base. Probado en MySQL 8.4 y en MariaDB 10.4 (la de XAMPP).
+
 Se respetan las 9 tablas del diagrama del curso: `rol`, `usuario`, `docente`, `alumno`, `seccion`, `matricula`, `curso`, `nota_curso` y `asignacion_curso`, con sus mismas columnas y relaciones.
 
 Cambios agregados (no se quitó nada):
