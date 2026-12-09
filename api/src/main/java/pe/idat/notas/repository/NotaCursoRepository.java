@@ -7,9 +7,9 @@ import java.util.List;
 
 public interface NotaCursoRepository extends JpaRepository<NotaCurso, Integer> {
 
-    List<NotaCurso> findByCursoIdCursoOrderByAlumnoIdAlumnoAscIdNotaAsc(Integer idCurso);
+    List<NotaCurso> findByCursoIdCursoOrderByAlumnoIdAlumnoAscNumeroEvaluacionAsc(Integer idCurso);
 
-    List<NotaCurso> findByAlumnoIdAlumnoOrderByCursoIdCursoAscIdNotaAsc(Integer idAlumno);
+    List<NotaCurso> findByAlumnoIdAlumnoOrderByCursoIdCursoAscNumeroEvaluacionAsc(Integer idAlumno);
 
     long countByCursoIdCursoAndAlumnoIdAlumno(Integer idCurso, Integer idAlumno);
 

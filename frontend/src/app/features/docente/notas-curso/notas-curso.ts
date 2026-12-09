@@ -13,7 +13,7 @@ import { Alumno, NotaCurso, NotaRequest } from '../../../core/models/academico.m
 import { AcademicoValidators } from '../../../core/validators/academico.validators';
 import { UsuarioValidators } from '../../../core/validators/usuario.validators';
 import {
-  MAXIMO_NOTAS, NOTA_APROBATORIA, agruparPor, ponderacionDisponible, ponderacionUsada, promedioPonderado
+  MAXIMO_NOTAS, NOTA_APROBATORIA, agruparPor, notaEnEvaluacion, ponderacionDisponible, ponderacionUsada, promedioPonderado
 } from '../../../core/utils/promedio';
 import { CondicionNotaPipe } from '../../../shared/pipes/condicion-nota.pipe';
 import { ColorNotaDirective } from '../../../shared/directives/color-nota.directive';
@@ -32,6 +32,7 @@ interface FilaAlumno {
  * Registro de notas de un curso. La usan el docente (sus cursos) y el administrador (cualquier curso).
  * Cada alumno tiene hasta 3 evaluaciones; la suma de sus ponderaciones no pasa de 100 %.
  * El promedio es ponderado sobre las notas registradas.
+ * Cada nota queda en su columna (Ev. 1, 2 o 3) aunque se borre otra.
  */
 @Component({
   selector: 'app-notas-curso',
@@ -49,6 +50,7 @@ export class NotasCurso implements OnInit {
   readonly maximoNotas = MAXIMO_NOTAS;
   readonly notaAprobatoria = NOTA_APROBATORIA;
   readonly evaluaciones = Array.from({ length: MAXIMO_NOTAS }, (_, i) => i);
+  readonly notaEnEvaluacion = notaEnEvaluacion;
   readonly idCurso = Number(this.route.snapshot.paramMap.get('idCurso'));
   /** El administrador entra desde /admin/notas; el docente, desde /docente. */
   readonly esAdmin = inject(AuthService).tieneRol(['ADMIN']);
@@ -99,10 +101,16 @@ export class NotasCurso implements OnInit {
 
   /** % de ponderación que todavía se puede usar para el alumno elegido. */
   readonly disponible = computed(() => ponderacionDisponible(this.notasDelSeleccionado()));
+  /** Evaluaciones (1, 2 o 3) que el alumno elegido ya tiene ocupadas. */
+  ocupada(numero: number): boolean {
+    return notaEnEvaluacion(this.notasDelSeleccionado(), numero) !== undefined;
+  }
+
   readonly alumnoCompleto = computed(() => !this.editando() && this.notasDelSeleccionado().length >= MAXIMO_NOTAS);
 
   readonly formulario = this.fb.group({
     idAlumno: this.fb.control<number | null>(null, Validators.required),
+    numeroEvaluacion: this.fb.control<number | null>(null, Validators.required),
     nombreEvaluacion: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(100),
       UsuarioValidators.sinSoloEspacios()]),
     calificacion: this.fb.control<number | null>(null, [Validators.required, Validators.min(0), Validators.max(20),
@@ -118,7 +126,17 @@ export class NotasCurso implements OnInit {
         this.idAlumnoSeleccionado.set(id === null ? null : Number(id));
         this.formulario.controls.ponderacion.updateValueAndValidity();
         if (!this.editando() && id !== null) {
+          this.formulario.controls.numeroEvaluacion.setValue(null);
           this.sugerirEvaluacion();
+        }
+      });
+    // Si el nombre es el propuesto ("Evaluación N") o está vacío, sigue al número elegido.
+    this.formulario.controls.numeroEvaluacion.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(numero => {
+        const nombre = this.formulario.controls.nombreEvaluacion;
+        if (numero !== null && (!nombre.value || /^Evaluación [1-3]$/.test(nombre.value))) {
+          nombre.setValue(`Evaluación ${numero}`);
         }
       });
     this.cargar();
@@ -160,6 +178,7 @@ export class NotasCurso implements OnInit {
     this.editando.set(nota);
     this.formulario.reset({
       idAlumno: nota.alumno.idAlumno,
+      numeroEvaluacion: nota.numeroEvaluacion,
       nombreEvaluacion: nota.nombreEvaluacion,
       calificacion: Number(nota.calificacion),
       ponderacion: Number(nota.ponderacion)
@@ -189,7 +208,8 @@ export class NotasCurso implements OnInit {
       idAlumno: Number(valor.idAlumno),
       nombreEvaluacion: valor.nombreEvaluacion.trim(),
       calificacion: Number(valor.calificacion),
-      ponderacion: Number(valor.ponderacion)
+      ponderacion: Number(valor.ponderacion),
+      numeroEvaluacion: Number(valor.numeroEvaluacion)
     };
     const nota = this.editando();
     this.guardando.set(true);
@@ -238,17 +258,16 @@ export class NotasCurso implements OnInit {
     return this.formulario.controls[campo].hasError(error);
   }
 
-  /** Propone "Evaluación N" y el % que queda, para escribir menos. */
+  /** Propone la primera evaluación libre, su nombre "Evaluación N" y el % que queda, para escribir menos. */
   private sugerirEvaluacion(): void {
-    const siguiente = this.notasDelSeleccionado().length + 1;
-    if (siguiente > MAXIMO_NOTAS) {
+    const libre = this.evaluaciones.map(i => i + 1).find(numero => !this.ocupada(numero));
+    if (libre === undefined) {
       return;
     }
-    if (!this.formulario.controls.nombreEvaluacion.value) {
-      this.formulario.controls.nombreEvaluacion.setValue(`Evaluación ${siguiente}`);
-    }
+    this.formulario.controls.numeroEvaluacion.setValue(libre);
+    const esLaUltima = this.notasDelSeleccionado().length + 1 === MAXIMO_NOTAS;
     if (this.formulario.controls.ponderacion.value === null && this.disponible() > 0) {
-      const sugerida = siguiente === MAXIMO_NOTAS ? this.disponible() : Math.min(this.disponible(), 30);
+      const sugerida = esLaUltima ? this.disponible() : Math.min(this.disponible(), 30);
       this.formulario.controls.ponderacion.setValue(sugerida);
     }
   }

@@ -4,7 +4,7 @@ import { forkJoin } from 'rxjs';
 import { PortalService } from '../../../core/services/portal.service';
 import { Curso } from '../../../core/models/curso.model';
 import { NotaCurso } from '../../../core/models/academico.model';
-import { MAXIMO_NOTAS, agruparPor, ponderacionUsada, promedioPonderado } from '../../../core/utils/promedio';
+import { MAXIMO_NOTAS, agruparPor, notaEnEvaluacion, ponderacionUsada, promedioPonderado } from '../../../core/utils/promedio';
 import { PromedioPipe } from '../../../shared/pipes/promedio.pipe';
 import { CondicionNotaPipe } from '../../../shared/pipes/condicion-nota.pipe';
 import { ColorNotaDirective } from '../../../shared/directives/color-nota.directive';
@@ -30,6 +30,7 @@ export class MisNotas implements OnInit {
 
   readonly maximoNotas = MAXIMO_NOTAS;
   readonly evaluaciones = Array.from({ length: MAXIMO_NOTAS }, (_, i) => i);
+  readonly notaEnEvaluacion = notaEnEvaluacion;
   readonly cursos = signal<Curso[]>([]);
   readonly notas = signal<NotaCurso[]>([]);
   readonly cargando = signal(true);

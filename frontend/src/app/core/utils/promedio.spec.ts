@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparPor, condicion, ponderacionDisponible, ponderacionUsada, promedioPonderado } from './promedio';
+import { agruparPor, condicion, notaEnEvaluacion, ponderacionDisponible, ponderacionUsada, promedioPonderado } from './promedio';
 
 describe('promedioPonderado', () => {
   it('sin notas devuelve null', () => {
@@ -66,5 +66,14 @@ describe('agruparPor', () => {
     expect(grupos.get(1)?.map(x => x.v)).toEqual(['a', 'c']);
     expect(grupos.get(2)?.length).toBe(1);
     expect(grupos.has(3)).toBe(false);
+  });
+});
+
+describe('notaEnEvaluacion', () => {
+  it('cada nota se queda en su columna aunque se borre la evaluación 1', () => {
+    const notas = [{ numeroEvaluacion: 2, calificacion: 14 }, { numeroEvaluacion: 3, calificacion: 16 }];
+    expect(notaEnEvaluacion(notas, 1)).toBeUndefined();
+    expect(notaEnEvaluacion(notas, 2)?.calificacion).toBe(14);
+    expect(notaEnEvaluacion(notas, 3)?.calificacion).toBe(16);
   });
 });

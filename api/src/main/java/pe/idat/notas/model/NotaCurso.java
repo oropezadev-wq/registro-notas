@@ -31,6 +31,10 @@ public class NotaCurso {
     @Column(name = "ponderacion")
     private BigDecimal ponderacion;
 
+    /** Columna agregada al diagrama: posición fija de la nota (1, 2 o 3). */
+    @Column(name = "numero_evaluacion")
+    private Integer numeroEvaluacion;
+
     @Column(name = "fecha_registro")
     private LocalDateTime fechaRegistro;
 
@@ -87,6 +91,14 @@ public class NotaCurso {
 
     public void setPonderacion(BigDecimal ponderacion) {
         this.ponderacion = ponderacion;
+    }
+
+    public Integer getNumeroEvaluacion() {
+        return numeroEvaluacion;
+    }
+
+    public void setNumeroEvaluacion(Integer numeroEvaluacion) {
+        this.numeroEvaluacion = numeroEvaluacion;
     }
 
     public LocalDateTime getFechaRegistro() {

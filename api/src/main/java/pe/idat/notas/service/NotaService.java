@@ -18,6 +18,8 @@ import java.util.List;
  * Reglas de las notas:
  * - Cada alumno tiene como máximo 3 notas por curso.
  * - La suma de las ponderaciones de un alumno en un curso no pasa de 100 %.
+ * - Cada nota ocupa un número de evaluación (1, 2 o 3) que no se repite para el mismo alumno y curso;
+ *   así, al borrar la evaluación 1, las evaluaciones 2 y 3 siguen en su lugar.
  * - El alumno debe estar matriculado en la sección del curso.
  * - El docente solo registra, edita o elimina notas de los cursos que tiene asignados.
  *   El administrador puede hacerlo en cualquier curso.
@@ -48,7 +50,7 @@ public class NotaService {
 
     public List<NotaCurso> listarPorCurso(Integer idCurso, Authentication sesion) {
         validarAccesoAlCurso(idCurso, sesion);
-        return notaRepository.findByCursoIdCursoOrderByAlumnoIdAlumnoAscIdNotaAsc(idCurso);
+        return notaRepository.findByCursoIdCursoOrderByAlumnoIdAlumnoAscNumeroEvaluacionAsc(idCurso);
     }
 
     public NotaCurso registrar(NotaRequest datos, Authentication sesion) {
@@ -68,6 +70,7 @@ public class NotaService {
                     "El alumno ya tiene " + MAXIMO_NOTAS_POR_CURSO + " notas en este curso (máximo permitido)");
         }
 
+        validarNumeroLibre(curso.getIdCurso(), alumno.getIdAlumno(), null, datos.numeroEvaluacion());
         validarPonderacion(curso.getIdCurso(), alumno.getIdAlumno(), null, datos.ponderacion());
         NotaCurso nota = new NotaCurso();
         nota.setCurso(curso);
@@ -76,10 +79,11 @@ public class NotaService {
         return notaRepository.save(nota);
     }
 
-    /** Al editar solo cambian la evaluación, la calificación y la ponderación; el curso y el alumno se mantienen. */
+    /** Al editar cambian la evaluación (nombre y número), la calificación y la ponderación; el curso y el alumno se mantienen. */
     public NotaCurso actualizar(Integer idNota, NotaRequest datos, Authentication sesion) {
         NotaCurso nota = obtenerNota(idNota);
         validarAccesoAlCurso(nota.getCurso().getIdCurso(), sesion);
+        validarNumeroLibre(nota.getCurso().getIdCurso(), nota.getAlumno().getIdAlumno(), nota.getIdNota(), datos.numeroEvaluacion());
         validarPonderacion(nota.getCurso().getIdCurso(), nota.getAlumno().getIdAlumno(), nota.getIdNota(), datos.ponderacion());
         copiarDatos(datos, nota);
         return notaRepository.save(nota);
@@ -95,6 +99,16 @@ public class NotaService {
         nota.setNombreEvaluacion(datos.nombreEvaluacion().trim());
         nota.setCalificacion(datos.calificacion());
         nota.setPonderacion(datos.ponderacion());
+        nota.setNumeroEvaluacion(datos.numeroEvaluacion());
+    }
+
+    /** El alumno no puede tener dos notas con el mismo número de evaluación en un curso. */
+    private void validarNumeroLibre(Integer idCurso, Integer idAlumno, Integer idNotaEditada, Integer numero) {
+        boolean ocupado = notaRepository.findByCursoIdCursoAndAlumnoIdAlumno(idCurso, idAlumno).stream()
+                .anyMatch(n -> !n.getIdNota().equals(idNotaEditada) && numero.equals(n.getNumeroEvaluacion()));
+        if (ocupado) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El alumno ya tiene nota en la evaluación " + numero);
+        }
     }
 
     /** Suma las ponderaciones del alumno en el curso (sin la nota que se edita) más la nueva. */

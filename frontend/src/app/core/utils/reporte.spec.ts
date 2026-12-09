@@ -19,7 +19,7 @@ const matricula = (idAlumno: number, s: Seccion, estado = true): Matricula =>
 
 let idNota = 1;
 const nota = (c: Curso, idAlumno: number, calificacion: number, ponderacion: number): NotaCurso =>
-  ({ idNota: idNota++, curso: c, alumno: alumno(idAlumno), nombreEvaluacion: 'Ev', calificacion, ponderacion, fechaRegistro: '2026-09-01' });
+  ({ idNota: idNota++, curso: c, alumno: alumno(idAlumno), nombreEvaluacion: 'Ev', calificacion, ponderacion, numeroEvaluacion: 1, fechaRegistro: '2026-09-01' });
 
 const asignacion = (c: Curso, nombre: string, estado = true): AsignacionCurso => ({
   idAsignacion: c.idCurso, curso: c, estado, fechaAsignacion: '2026-08-01',

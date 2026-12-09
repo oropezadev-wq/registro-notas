@@ -40,6 +40,7 @@ Cambios agregados (no se quitó nada):
 
 - `usuario.dni`, `usuario.email` y `rol.nombre_rol` son únicos.
 - `docente.id_usuario` y `alumno.id_usuario` son únicos: un usuario tiene como máximo un perfil de docente o de alumno.
+- Columna nueva `nota_curso.numero_evaluacion` (1, 2 o 3), única por alumno y curso: indica en qué columna va cada nota, para que al borrar la Evaluación 1 las evaluaciones 2 y 3 no se corran de lugar. La columna `ponderacion` del diagrama se mantiene.
 
 Datos de prueba que carga el script:
 
@@ -157,7 +158,7 @@ Reglas principales:
 - "Eliminar" un usuario lo **desactiva** (`estado = 0`): ya no puede iniciar sesión y su token deja de servir al instante (`JwtFilter` revisa que siga activo), pero se conservan sus notas y matrículas. El administrador no puede desactivarse a sí mismo.
 - Roles: ADMIN, DOCENTE y ALUMNO no se renombran ni se eliminan (409), porque los permisos dependen de su nombre. En la pantalla de roles se edita su descripción y se ve cuántos usuarios activos tiene cada uno.
 - El DNI y el rol no se cambian al editar. La contraseña se cambia solo si se escribe una nueva.
-- Notas: máximo **3 por alumno en cada curso**, calificación de 0 a 20, ponderación de 1 a 100 % y la **suma de ponderaciones del alumno en el curso no pasa de 100 %**. El alumno debe estar matriculado en la sección del curso. El docente solo registra notas en los cursos que tiene asignados; el administrador, en cualquier curso, con la misma pantalla (`/admin/notas`).
+- Notas: máximo **3 por alumno en cada curso**, calificación de 0 a 20, ponderación de 1 a 100 % y la **suma de ponderaciones del alumno en el curso no pasa de 100 %**. Cada nota ocupa una evaluación (1, 2 o 3) que no se repite (409): si se borra la Evaluación 1, la 2 y la 3 siguen en su columna y la 1 queda «Pendiente» para volver a llenarla. El alumno debe estar matriculado en la sección del curso. El docente solo registra notas en los cursos que tiene asignados; el administrador, en cualquier curso, con la misma pantalla (`/admin/notas`).
 - Secciones: el periodo se elige de una lista (año actual y siguiente) y la API exige el formato `2026-I`, `2026-II` o `2026-III`; el nombre se ordena solo ("3ro  a" queda "3ro A"); no se repite el mismo nombre en el mismo periodo (409) y la capacidad no puede bajar de los alumnos ya matriculados.
 - Búsqueda por DNI: usuarios, matrículas y la tabla de notas buscan alumnos por DNI o nombre; asignaciones busca docentes por DNI o nombre.
 - Las notas siempre muestran las 3 evaluaciones del curso: las que faltan aparecen como «Pendiente» (en la consulta del alumno y en la tabla del docente y del administrador).
@@ -183,17 +184,17 @@ Cada nota tiene un peso (ponderación) en %. El promedio es ponderado sobre las 
 promedio = (nota1 × peso1 + nota2 × peso2 + nota3 × peso3) / (peso1 + peso2 + peso3)
 ```
 
-Ejemplo: 15 (30 %), 17 (30 %) y 18 (40 %) → (450 + 510 + 720) / 100 = **16.80**. Con notas parciales se divide entre el peso registrado, así el alumno ve cómo va. Se aprueba con **10.5 o más** (11 al redondear en la escala vigesimal). El cálculo está en `core/utils/promedio.ts`. Al registrar una nota, la pantalla propone el nombre (`Evaluación 3`) y el peso que queda.
+Ejemplo: 15 (30 %), 17 (30 %) y 18 (40 %) → (450 + 510 + 720) / 100 = **16.80**. Con notas parciales se divide entre el peso registrado, así el alumno ve cómo va. Se aprueba con **10.5 o más** (11 al redondear en la escala vigesimal). El cálculo está en `core/utils/promedio.ts`. Al registrar una nota, la pantalla propone la primera evaluación libre (por ejemplo, `Ev. 3`), su nombre (`Evaluación 3`) y el peso que queda.
 
 ## Pruebas
 
 | Prueba | Cómo correrla | Resultado |
 |---|---|---|
-| Unitarias de la API (JWT, máximo 3 notas, suma de pesos hasta 100 %) | `cd api && ./mvnw test` | 8 de 8 correctas |
-| Unitarias de Angular (guards, pipes, directiva, validadores, servicios REST, promedio, reporte, lectura del JWT) | `cd frontend && npx ng test --watch=false` | 52 de 52 correctas |
-| Funcionales de la API con curl | API encendida y base recién cargada: `bash pruebas/pruebas-api.sh` | 67 de 67 correctas |
+| Unitarias de la API (JWT, máximo 3 notas, suma de pesos hasta 100 %, evaluación que no se repite) | `cd api && ./mvnw test` | 9 de 9 correctas |
+| Unitarias de Angular (guards, pipes, directiva, validadores, servicios REST, promedio, reporte, lectura del JWT) | `cd frontend && npx ng test --watch=false` | 53 de 53 correctas |
+| Funcionales de la API con curl | API encendida y base recién cargada: `bash pruebas/pruebas-api.sh` | 72 de 72 correctas |
 | Navegador (Edge): login, guards, usuarios y roles | API y frontend encendidos y base recién cargada: `cd pruebas/navegador && npm install && npm run prueba` | 31 de 31 correctas |
-| Navegador (Edge): secciones, cursos, matrículas, asignaciones, notas del administrador y del docente, y consulta del alumno | Base recién cargada otra vez: `npm run prueba:academica` | 50 de 50 correctas |
+| Navegador (Edge): secciones, cursos, matrículas, asignaciones, notas del administrador y del docente, y consulta del alumno | Base recién cargada otra vez: `npm run prueba:academica` | 55 de 55 correctas |
 | Navegador (Edge): reportes del administrador (compara cada curso con un cálculo independiente hecho con los datos de la API) | Base recién cargada otra vez: `npm run prueba:reportes` | 24 de 24 correctas |
 
 Las pruebas funcionales cubren: login correcto e incorrecto, acceso sin token (401) y con rol sin permiso (403), CRUD de usuarios con DNI y correo repetidos, desactivación (el token deja de servir al instante), roles protegidos y edición de su descripción, secciones con formato de periodo, cursos con filtro por sección, matrículas con capacidad máxima, retiro y reactivación, asignaciones repetidas, notas con el máximo de 3, la suma de pesos hasta 100 % y cursos ajenos, promedio ponderado recalculado al registrar, editar y eliminar, consulta de notas del alumno, reportes por curso y sección con filtro por periodo e impresión, redirecciones de los guards, página 404, vencimiento del token y vista en celular.

@@ -49,6 +49,8 @@ export interface NotaCurso {
   nombreEvaluacion: string;
   calificacion: number;
   ponderacion: number;
+  /** Columna fija de la nota: 1, 2 o 3. */
+  numeroEvaluacion: number;
   fechaRegistro: string;
 }
 
@@ -86,4 +88,5 @@ export interface NotaRequest {
   nombreEvaluacion: string;
   calificacion: number;
   ponderacion: number;
+  numeroEvaluacion: number;
 }

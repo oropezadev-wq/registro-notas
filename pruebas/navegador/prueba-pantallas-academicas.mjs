@@ -168,6 +168,9 @@ await page.fill('input[aria-label="Buscar alumno"]', '');
 revisar((await fila.innerText()).includes('16.00'), 'Promedio ponderado del alumno 30000001: (15x30 + 17x30) / 60 = 16.00');
 await fila.locator('button[title="Agregar nota"]').click();
 revisar((await page.inputValue('#nombreEvaluacion')) === 'Evaluación 3', 'Sugiere el nombre "Evaluación 3"');
+revisar(await page.locator('#numeroEvaluacion').evaluate(e => e.selectedOptions[0]?.textContent?.trim()) === 'Ev. 3',
+  'Sugiere la evaluación libre (Ev. 3)');
+revisar(await page.locator('#numeroEvaluacion option:has-text("Ev. 1")').isDisabled(), 'No deja elegir una evaluación que ya tiene nota');
 revisar((await page.inputValue('#ponderacion')) === '40', 'Sugiere el peso que queda (40 %)');
 await page.fill('#ponderacion', '50');
 await page.fill('#calificacion', '18');
@@ -198,6 +201,22 @@ await fila.locator('button[title="Eliminar nota"]').last().click();
 await page.locator('.alert-success:has-text("Se eliminó")').waitFor();
 await page.waitForTimeout(400);
 revisar((await fila.innerText()).includes('16.00'), 'Eliminar la nota vuelve el promedio a 16.00');
+
+// Al borrar la Ev. 1, la Ev. 2 no se corre a la primera columna.
+await fila.locator('button[title="Eliminar nota"]').first().click();
+await page.locator('.alert-success:has-text("Se eliminó")').waitFor();
+await page.waitForTimeout(400);
+revisar((await fila.locator('td').nth(1).innerText()).includes('Pendiente') && (await fila.locator('td').nth(2).innerText()).includes('17'),
+  'Al borrar la Ev. 1 queda pendiente y la Ev. 2 sigue en su columna');
+await fila.locator('button[title="Agregar nota"]').click();
+revisar(await page.locator('#numeroEvaluacion').evaluate(e => e.selectedOptions[0]?.textContent?.trim()) === 'Ev. 1'
+  && (await page.inputValue('#nombreEvaluacion')) === 'Evaluación 1', 'Propone llenar la Ev. 1 que quedó libre');
+await page.fill('#calificacion', '15');
+await page.click('button:has-text("Registrar nota")');
+await page.locator('.alert-success:has-text("registró")').waitFor();
+await page.waitForTimeout(400);
+revisar((await fila.locator('td').nth(1).innerText()).includes('15') && (await fila.innerText()).includes('16.00'),
+  'La Ev. 1 vuelve a su columna y el promedio a 16.00');
 
 await page.goto(`${BASE}/docente/curso/2`);
 await page.locator('.alert-danger').waitFor();
