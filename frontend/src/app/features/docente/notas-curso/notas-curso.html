@@ -71,7 +71,18 @@
               <div class="texto-error">El alumno ya tiene {{ maximoNotas }} notas. Edite una de ellas.</div>
             }
           </div>
-          <div class="col-md-6 col-lg-3">
+          <div class="col-6 col-lg-1">
+            <label for="numeroEvaluacion" class="form-label">N.º</label>
+            <select id="numeroEvaluacion" class="form-select" formControlName="numeroEvaluacion"
+                    [class.is-invalid]="invalido('numeroEvaluacion')">
+              <option [ngValue]="null" disabled>—</option>
+              @for (i of evaluaciones; track i) {
+                <option [ngValue]="i + 1" [disabled]="ocupada(i + 1)">Ev. {{ i + 1 }}</option>
+              }
+            </select>
+            @if (invalido('numeroEvaluacion')) { <div class="texto-error">Elija la evaluación.</div> }
+          </div>
+          <div class="col-md-6 col-lg-2">
             <label for="nombreEvaluacion" class="form-label">Evaluación</label>
             <input id="nombreEvaluacion" class="form-control" formControlName="nombreEvaluacion" maxlength="100"
                    placeholder="Ej.: Práctica 1" [class.is-invalid]="invalido('nombreEvaluacion')">
@@ -142,7 +153,7 @@
                 </td>
                 @for (i of evaluaciones; track i) {
                   <td class="text-center">
-                    @if (f.notas[i]; as n) {
+                    @if (notaEnEvaluacion(f.notas, i + 1); as n) {
                       <div class="nota-celda" [class.nota-editando]="editando()?.idNota === n.idNota">
                         <button type="button" class="btn btn-link p-0 text-decoration-none" title="Editar {{ n.nombreEvaluacion }}"
                                 (click)="editarNota(n)">

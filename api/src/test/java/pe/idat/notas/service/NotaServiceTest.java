@@ -63,7 +63,7 @@ class NotaServiceTest {
     }
 
     private NotaRequest nota() {
-        return new NotaRequest(1, 1, "Evaluación 3", new BigDecimal("16"), new BigDecimal("40"));
+        return new NotaRequest(1, 1, "Evaluación 3", new BigDecimal("16"), new BigDecimal("40"), 3);
     }
 
     @Test
@@ -104,7 +104,7 @@ class NotaServiceTest {
         when(asignacionRepository.existsByDocenteIdDocenteAndCursoIdCursoAndEstadoTrue(1, 1)).thenReturn(true);
         when(notaRepository.countByCursoIdCursoAndAlumnoIdAlumno(1, 1)).thenReturn(2L);
         when(notaRepository.findByCursoIdCursoAndAlumnoIdAlumno(1, 1))
-                .thenReturn(List.of(notaGuardada(10, "30"), notaGuardada(11, "40")));
+                .thenReturn(List.of(notaGuardada(10, "30", 1), notaGuardada(11, "40", 2)));
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> notaService.registrar(nota(), docente));
@@ -117,22 +117,39 @@ class NotaServiceTest {
     @Test
     void alEditarNoCuentaLaPonderacionDeLaMismaNota() {
         when(asignacionRepository.existsByDocenteIdDocenteAndCursoIdCursoAndEstadoTrue(1, 1)).thenReturn(true);
-        NotaCurso existente = notaGuardada(10, "60");
+        NotaCurso existente = notaGuardada(10, "60", 3);
         when(notaRepository.findById(10)).thenReturn(Optional.of(existente));
         when(notaRepository.findByCursoIdCursoAndAlumnoIdAlumno(1, 1))
-                .thenReturn(List.of(existente, notaGuardada(11, "30")));
+                .thenReturn(List.of(existente, notaGuardada(11, "30", 1)));
 
         NotaCurso editada = notaService.actualizar(10, nota(), docente);
 
         assertEquals(0, new BigDecimal("40").compareTo(editada.getPonderacion()));
+        assertEquals(3, editada.getNumeroEvaluacion());
     }
 
-    private NotaCurso notaGuardada(int id, String ponderacion) {
+    @Test
+    void rechazaUnNumeroDeEvaluacionOcupado() {
+        when(asignacionRepository.existsByDocenteIdDocenteAndCursoIdCursoAndEstadoTrue(1, 1)).thenReturn(true);
+        when(notaRepository.countByCursoIdCursoAndAlumnoIdAlumno(1, 1)).thenReturn(1L);
+        when(notaRepository.findByCursoIdCursoAndAlumnoIdAlumno(1, 1))
+                .thenReturn(List.of(notaGuardada(10, "30", 3)));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> notaService.registrar(nota(), docente));
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        assertTrue(error.getReason().contains("evaluación 3"));
+        verify(notaRepository, never()).save(any());
+    }
+
+    private NotaCurso notaGuardada(int id, String ponderacion, int numero) {
         NotaCurso n = new NotaCurso();
         n.setIdNota(id);
         n.setCurso(curso);
         n.setAlumno(alumno);
         n.setPonderacion(new BigDecimal(ponderacion));
+        n.setNumeroEvaluacion(numero);
         return n;
     }
 }

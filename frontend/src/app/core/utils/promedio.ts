@@ -37,6 +37,11 @@ export function ponderacionDisponible(notas: readonly NotaPonderada[]): number {
   return Math.max(0, PONDERACION_TOTAL - ponderacionUsada(notas));
 }
 
+/** Nota que ocupa la evaluación 1, 2 o 3, o undefined si está pendiente. */
+export function notaEnEvaluacion<T extends { numeroEvaluacion: number }>(notas: readonly T[], numero: number): T | undefined {
+  return notas.find(n => n.numeroEvaluacion === numero);
+}
+
 export function condicion(promedio: number | null): Condicion {
   if (promedio === null) {
     return 'SIN_NOTAS';

@@ -91,8 +91,12 @@ CREATE TABLE nota_curso (
   calificacion      DECIMAL(5,2)  NOT NULL,
   ponderacion       DECIMAL(5,2)  NOT NULL,
   fecha_registro    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- Columna agregada: posición fija de la nota (1, 2 o 3) para que no cambie al borrar otra.
+  numero_evaluacion TINYINT       NOT NULL,
   CONSTRAINT fk_nota_curso  FOREIGN KEY (id_curso)  REFERENCES curso (id_curso),
-  CONSTRAINT fk_nota_alumno FOREIGN KEY (id_alumno) REFERENCES alumno (id_alumno)
+  CONSTRAINT fk_nota_alumno FOREIGN KEY (id_alumno) REFERENCES alumno (id_alumno),
+  CONSTRAINT uq_nota_numero UNIQUE (id_curso, id_alumno, numero_evaluacion),
+  CONSTRAINT ck_nota_numero CHECK (numero_evaluacion BETWEEN 1 AND 3)
 );
 
 CREATE TABLE asignacion_curso (
@@ -167,16 +171,17 @@ INSERT INTO asignacion_curso (id_docente, id_curso, estado) VALUES
 
 -- Cada alumno tiene como máximo 3 evaluaciones por curso.
 -- La ponderación es el peso (en %) de la evaluación en el promedio.
-INSERT INTO nota_curso (id_curso, id_alumno, nombre_evaluacion, calificacion, ponderacion) VALUES
-(1, 1, 'Evaluación 1', 15.00, 30.00),
-(1, 1, 'Evaluación 2', 17.00, 30.00),
-(1, 2, 'Evaluación 1', 12.00, 30.00),
-(1, 2, 'Evaluación 2', 14.50, 30.00),
-(1, 3, 'Evaluación 1', 18.00, 30.00),
-(2, 1, 'Evaluación 1', 16.00, 50.00),
-(2, 2, 'Evaluación 1', 11.00, 50.00),
-(3, 3, 'Evaluación 1', 13.00, 40.00),
-(3, 2, 'Evaluación 1', 08.00, 40.00),
-(4, 4, 'Evaluación 1', 19.00, 30.00),
-(4, 5, 'Evaluación 1', 10.50, 30.00),
-(5, 6, 'Evaluación 1', 14.00, 50.00);
+-- numero_evaluacion indica en qué columna (1, 2 o 3) se muestra cada nota.
+INSERT INTO nota_curso (id_curso, id_alumno, nombre_evaluacion, calificacion, ponderacion, numero_evaluacion) VALUES
+(1, 1, 'Evaluación 1', 15.00, 30.00, 1),
+(1, 1, 'Evaluación 2', 17.00, 30.00, 2),
+(1, 2, 'Evaluación 1', 12.00, 30.00, 1),
+(1, 2, 'Evaluación 2', 14.50, 30.00, 2),
+(1, 3, 'Evaluación 1', 18.00, 30.00, 1),
+(2, 1, 'Evaluación 1', 16.00, 50.00, 1),
+(2, 2, 'Evaluación 1', 11.00, 50.00, 1),
+(3, 3, 'Evaluación 1', 13.00, 40.00, 1),
+(3, 2, 'Evaluación 1', 08.00, 40.00, 1),
+(4, 4, 'Evaluación 1', 19.00, 30.00, 1),
+(4, 5, 'Evaluación 1', 10.50, 30.00, 1),
+(5, 6, 'Evaluación 1', 14.00, 50.00, 1);

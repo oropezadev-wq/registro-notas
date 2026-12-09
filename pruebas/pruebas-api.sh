@@ -106,19 +106,26 @@ probar "Mis cursos asignados" 200 GET /docente/cursos "$DOCENTE"
 probar "Alumnos de un curso propio" 200 GET /docente/cursos/1/alumnos "$DOCENTE"
 probar "Alumnos de un curso ajeno" 403 GET /docente/cursos/2/alumnos "$DOCENTE"
 probar "Notas de un curso propio" 200 GET "/notas?idCurso=1" "$DOCENTE"
-probar "Registrar nota con peso 50 % (al alumno 1 le quedan 40 %)" 409 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Evaluación 3","calificacion":18,"ponderacion":50}'
-probar "Registrar 3.a nota del alumno 1 en Matemática" 201 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Evaluación 3","calificacion":18,"ponderacion":40}'
+probar "Registrar nota con peso 50 % (al alumno 1 le quedan 40 %)" 409 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Evaluación 3","calificacion":18,"ponderacion":50,"numeroEvaluacion":3}'
+probar "Registrar 3.a nota del alumno 1 en Matemática" 201 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Evaluación 3","calificacion":18,"ponderacion":40,"numeroEvaluacion":3}'
 ID_NOTA=$(sed -n 's/.*"idNota":\([0-9]*\).*/\1/p' /tmp/respuesta.json)
-probar "Registrar 4.a nota (máximo 3)" 409 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Evaluación 4","calificacion":18,"ponderacion":10}'
-probar "Registrar calificación mayor a 20" 400 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":3,"nombreEvaluacion":"Evaluación 2","calificacion":21,"ponderacion":30}'
-probar "Registrar nota de alumno no matriculado en la sección" 400 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":4,"nombreEvaluacion":"Evaluación 1","calificacion":15,"ponderacion":30}'
-probar "Registrar nota en un curso ajeno" 403 POST /notas "$DOCENTE" '{"idCurso":2,"idAlumno":1,"nombreEvaluacion":"Evaluación 2","calificacion":15,"ponderacion":30}'
+probar "Registrar 4.a nota (máximo 3)" 409 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Evaluación 4","calificacion":18,"ponderacion":10,"numeroEvaluacion":3}'
+probar "Registrar calificación mayor a 20" 400 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":3,"nombreEvaluacion":"Evaluación 2","calificacion":21,"ponderacion":30,"numeroEvaluacion":2}'
+probar "Registrar nota de alumno no matriculado en la sección" 400 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":4,"nombreEvaluacion":"Evaluación 1","calificacion":15,"ponderacion":30,"numeroEvaluacion":1}'
+probar "Registrar nota en un curso ajeno" 403 POST /notas "$DOCENTE" '{"idCurso":2,"idAlumno":1,"nombreEvaluacion":"Evaluación 2","calificacion":15,"ponderacion":30,"numeroEvaluacion":2}'
 probar "El administrador ve los alumnos de cualquier curso" 200 GET /cursos/2/alumnos "$ADMIN"
 probar "El docente no entra a la ruta de alumnos del administrador" 403 GET /cursos/2/alumnos "$DOCENTE"
-probar "El administrador registra nota en cualquier curso" 201 POST /notas "$ADMIN" '{"idCurso":2,"idAlumno":3,"nombreEvaluacion":"Evaluación 1","calificacion":14,"ponderacion":30}'
-probar "Editar la nota registrada" 200 PUT "/notas/$ID_NOTA" "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Examen final","calificacion":17.5,"ponderacion":40}'
-probar "Editar la nota con peso 50 % (suma 110 %)" 409 PUT "/notas/$ID_NOTA" "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Examen final","calificacion":17.5,"ponderacion":50}'
+probar "El administrador registra nota en cualquier curso" 201 POST /notas "$ADMIN" '{"idCurso":2,"idAlumno":3,"nombreEvaluacion":"Evaluación 1","calificacion":14,"ponderacion":30,"numeroEvaluacion":1}'
+probar "Editar la nota registrada" 200 PUT "/notas/$ID_NOTA" "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Examen final","calificacion":17.5,"ponderacion":40,"numeroEvaluacion":3}'
+probar "Editar la nota con peso 50 % (suma 110 %)" 409 PUT "/notas/$ID_NOTA" "$DOCENTE" '{"idCurso":1,"idAlumno":1,"nombreEvaluacion":"Examen final","calificacion":17.5,"ponderacion":50,"numeroEvaluacion":3}'
 probar "Eliminar la nota registrada" 204 DELETE "/notas/$ID_NOTA" "$DOCENTE"
+probar "Registrar nota en una evaluación ya ocupada (Ev. 1 del alumno 3)" 409 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":3,"nombreEvaluacion":"Evaluación 1","calificacion":15,"ponderacion":30,"numeroEvaluacion":1}'
+probar "Registrar nota con número de evaluación 4" 400 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":3,"nombreEvaluacion":"Evaluación 4","calificacion":15,"ponderacion":30,"numeroEvaluacion":4}'
+# Al borrar la Ev. 1 del alumno 2 (nota 3 de los datos de prueba), su Ev. 2 sigue en la columna 2.
+probar "Eliminar la Ev. 1 del alumno 2" 204 DELETE /notas/3 "$DOCENTE"
+probar "Notas del curso después de borrar la Ev. 1" 200 GET "/notas?idCurso=1" "$DOCENTE"
+grep -q '"idNota":4,"nombreEvaluacion":"Evaluación 2","numeroEvaluacion":2' /tmp/respuesta.json && echo "OK     la Ev. 2 sigue en la columna 2" || { FALLAS=$((FALLAS + 1)); echo "FALLA  la Ev. 2 cambió de columna"; }
+probar "Registrar de nuevo la Ev. 1 que quedó libre" 201 POST /notas "$DOCENTE" '{"idCurso":1,"idAlumno":2,"nombreEvaluacion":"Evaluación 1","calificacion":13,"ponderacion":30,"numeroEvaluacion":1}'
 
 echo "== Alumno"
 probar "Mis cursos" 200 GET /alumno/cursos "$ALUMNO"

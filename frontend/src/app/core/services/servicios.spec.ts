@@ -54,7 +54,7 @@ describe('Servicios REST', () => {
 
   it('NotaService filtra por curso y hace el CRUD', () => {
     const servicio = TestBed.inject(NotaService);
-    const nota = { idCurso: 1, idAlumno: 2, nombreEvaluacion: 'Práctica 1', calificacion: 15, ponderacion: 30 };
+    const nota = { idCurso: 1, idAlumno: 2, nombreEvaluacion: 'Práctica 1', calificacion: 15, ponderacion: 30, numeroEvaluacion: 1 };
     servicio.listarPorCurso(1).subscribe();
     servicio.registrar(nota).subscribe();
     servicio.actualizar(9, nota).subscribe();

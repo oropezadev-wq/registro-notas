@@ -141,7 +141,7 @@ try {
   const clave = `${curso.seccion.nombreSeccion}|${curso.nombre}`;
   const antes = (await leerPantalla(page))[clave];
   if (sinNotas) {
-    await llamar(docente, '/notas', 'POST', { idCurso: curso.idCurso, idAlumno: sinNotas.idAlumno, nombreEvaluacion: 'Práctica 1', calificacion: 6, ponderacion: 30 });
+    await llamar(docente, '/notas', 'POST', { idCurso: curso.idCurso, idAlumno: sinNotas.idAlumno, nombreEvaluacion: 'Práctica 1', calificacion: 6, ponderacion: 30, numeroEvaluacion: 1 });
     await page.reload();
     await aparece(page, '.reporte-seccion');
     const despues = (await leerPantalla(page))[clave];

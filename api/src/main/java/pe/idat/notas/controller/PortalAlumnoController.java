@@ -44,7 +44,7 @@ public class PortalAlumnoController {
     @GetMapping("/notas")
     public List<NotaCurso> misNotas(Authentication sesion) {
         Alumno alumno = alumnoDeLaSesion(sesion);
-        return notaRepository.findByAlumnoIdAlumnoOrderByCursoIdCursoAscIdNotaAsc(alumno.getIdAlumno());
+        return notaRepository.findByAlumnoIdAlumnoOrderByCursoIdCursoAscNumeroEvaluacionAsc(alumno.getIdAlumno());
     }
 
     private Alumno alumnoDeLaSesion(Authentication sesion) {

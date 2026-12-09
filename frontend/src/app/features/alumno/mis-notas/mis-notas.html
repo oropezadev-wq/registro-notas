@@ -40,7 +40,7 @@
                 <tbody>
                   <!-- Siempre se ven las 3 evaluaciones; las que faltan aparecen como pendientes. -->
                   @for (i of evaluaciones; track i) {
-                    @let n = item.notas[i];
+                    @let n = notaEnEvaluacion(item.notas, i + 1);
                     @if (n) {
                       <tr>
                         <td>{{ n.nombreEvaluacion }}</td>
