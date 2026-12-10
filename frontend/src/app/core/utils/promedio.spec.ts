@@ -6,8 +6,9 @@ describe('promedioPonderado', () => {
     expect(promedioPonderado([])).toBeNull();
   });
 
-  it('con pesos iguales es el promedio simple', () => {
-    expect(promedioPonderado([{ calificacion: 15, ponderacion: 30 }, { calificacion: 17, ponderacion: 30 }])).toBe(16);
+  it('la evaluación pendiente cuenta 0: divide entre el 100 %', () => {
+    // (15 x 30 + 17 x 30) / 100 = 9.6
+    expect(promedioPonderado([{ calificacion: 15, ponderacion: 30 }, { calificacion: 17, ponderacion: 30 }])).toBe(9.6);
   });
 
   it('pondera cada nota según su peso', () => {
@@ -21,13 +22,13 @@ describe('promedioPonderado', () => {
   });
 
   it('redondea a 2 decimales', () => {
-    // (10 x 1 + 11 x 2) / 3 = 10.666...
-    expect(promedioPonderado([{ calificacion: 10, ponderacion: 1 }, { calificacion: 11, ponderacion: 2 }])).toBe(10.67);
+    // 11.11 x 30 / 100 = 3.333
+    expect(promedioPonderado([{ calificacion: 11.11, ponderacion: 30 }])).toBe(3.33);
   });
 
   it('acepta números que llegan como texto desde la API', () => {
     const notas = [{ calificacion: '14.5', ponderacion: '50' }] as unknown as { calificacion: number; ponderacion: number }[];
-    expect(promedioPonderado(notas)).toBe(14.5);
+    expect(promedioPonderado(notas)).toBe(7.25);
   });
 });
 

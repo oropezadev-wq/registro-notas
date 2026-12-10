@@ -33,9 +33,9 @@ async function esperado(token) {
     const promedios = [];
     for (const id of alumnos) {
       const propias = notas.filter(n => n.alumno.idAlumno === id);
-      const pesos = propias.reduce((s, n) => s + Number(n.ponderacion), 0);
-      if (propias.length && pesos) {
-        promedios.push(redondear(propias.reduce((s, n) => s + Number(n.calificacion) * Number(n.ponderacion), 0) / pesos));
+      // Promedio sobre el 100 %: las evaluaciones pendientes cuentan 0.
+      if (propias.length) {
+        promedios.push(redondear(propias.reduce((s, n) => s + Number(n.calificacion) * Number(n.ponderacion), 0) / 100));
       }
     }
     resultado.set(`${c.seccion.nombreSeccion}|${c.nombre}`, {

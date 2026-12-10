@@ -53,7 +53,7 @@ describe('reportarCurso', () => {
       notas: [
         // Alumno 1: (16 x 50 + 18 x 50) / 100 = 17
         nota(mate, 1, 16, 50), nota(mate, 1, 18, 50),
-        // Alumno 2: 8
+        // Alumno 2: 8 x 30 / 100 = 2.4 (las evaluaciones pendientes cuentan 0)
         nota(mate, 2, 8, 30),
         // Alumno 4 está retirado: su nota no cuenta
         nota(mate, 4, 20, 100)
@@ -66,7 +66,8 @@ describe('reportarCurso', () => {
     expect(r.sinNotas).toBe(1);
     expect(r.aprobados).toBe(1);
     expect(r.desaprobados).toBe(1);
-    expect(r.promedio).toBe(12.5);
+    // (17 + 2.4) / 2 = 9.7
+    expect(r.promedio).toBe(9.7);
     expect(r.porcentajeAprobados).toBe(50);
     expect(r.docente).toBe('Luis Docente');
   });
@@ -91,7 +92,7 @@ describe('reportarPorSeccion', () => {
       cursos: [mate, arte, inactivo, fisica],
       matriculas: [matricula(1, s1), matricula(2, s1), matricula(3, s2)],
       asignaciones: [],
-      notas: [nota(mate, 1, 14, 40), nota(mate, 2, 10, 40), nota(arte, 1, 18, 40), nota(fisica, 3, 11, 50)]
+      notas: [nota(mate, 1, 14, 100), nota(mate, 2, 10, 100), nota(arte, 1, 18, 100), nota(fisica, 3, 11, 100)]
     };
 
     const [primera, segunda] = reportarPorSeccion(datos);
