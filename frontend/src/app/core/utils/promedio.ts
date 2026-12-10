@@ -1,8 +1,8 @@
 /**
  * Cálculo del promedio de notas (escala vigesimal de 0 a 20).
- * Cada nota tiene una ponderación en %; el promedio es ponderado sobre las notas registradas:
- *   promedio = suma(calificación x ponderación) / suma(ponderaciones)
- * Así, con 2 de 3 evaluaciones registradas, el promedio muestra cómo va el alumno hasta ese momento.
+ * Cada nota tiene una ponderación en %; el promedio considera las 3 evaluaciones del curso:
+ *   promedio = suma(calificación x ponderación) / 100
+ * Una evaluación que aún no tiene nota cuenta como 0, así el promedio es siempre el final del curso.
  */
 
 export const MAXIMO_NOTAS = 3;
@@ -17,14 +17,13 @@ export interface NotaPonderada {
 
 export type Condicion = 'APROBADO' | 'DESAPROBADO' | 'SIN_NOTAS';
 
-/** Promedio ponderado redondeado a 2 decimales, o null si no hay notas. */
+/** Promedio ponderado sobre el 100 % (lo pendiente cuenta 0), redondeado a 2 decimales, o null si no hay notas. */
 export function promedioPonderado(notas: readonly NotaPonderada[]): number | null {
-  const pesos = ponderacionUsada(notas);
-  if (notas.length === 0 || pesos === 0) {
+  if (notas.length === 0) {
     return null;
   }
   const suma = notas.reduce((total, n) => total + Number(n.calificacion) * Number(n.ponderacion), 0);
-  return Math.round((suma / pesos) * 100) / 100;
+  return Math.round((suma / PONDERACION_TOTAL) * 100) / 100;
 }
 
 /** Suma de las ponderaciones registradas (en %). */

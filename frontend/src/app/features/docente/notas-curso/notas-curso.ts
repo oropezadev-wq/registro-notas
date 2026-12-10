@@ -31,7 +31,7 @@ interface FilaAlumno {
 /**
  * Registro de notas de un curso. La usan el docente (sus cursos) y el administrador (cualquier curso).
  * Cada alumno tiene hasta 3 evaluaciones; la suma de sus ponderaciones no pasa de 100 %.
- * El promedio es ponderado sobre las notas registradas.
+ * El promedio es ponderado sobre el 100 %: una evaluación pendiente cuenta 0.
  * Cada nota queda en su columna (Ev. 1, 2 o 3) aunque se borre otra.
  */
 @Component({

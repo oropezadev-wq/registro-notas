@@ -165,7 +165,7 @@ revisar(await filas() === 3, 'Matemática 4to A muestra sus 3 alumnos');
 await page.fill('input[aria-label="Buscar alumno"]', '30000001');
 revisar(await filas() === 1 && (await page.locator('tbody tr').first().innerText()).includes('Mendoza'), 'Busca al alumno por DNI (30000001)');
 await page.fill('input[aria-label="Buscar alumno"]', '');
-revisar((await fila.innerText()).includes('16.00'), 'Promedio ponderado del alumno 30000001: (15x30 + 17x30) / 60 = 16.00');
+revisar((await fila.innerText()).includes('9.60'), 'Promedio del alumno 30000001 sobre el 100 %: (15x30 + 17x30) / 100 = 9.60 (la Ev. 3 pendiente cuenta 0)');
 await fila.locator('button[title="Agregar nota"]').click();
 revisar((await page.inputValue('#nombreEvaluacion')) === 'Evaluación 3', 'Sugiere el nombre "Evaluación 3"');
 revisar(await page.locator('#numeroEvaluacion').evaluate(e => e.selectedOptions[0]?.textContent?.trim()) === 'Ev. 3',
@@ -200,7 +200,7 @@ revisar(await fila.locator('.text-danger:has-text("8")').count() === 1, 'La dire
 await fila.locator('button[title="Eliminar nota"]').last().click();
 await page.locator('.alert-success:has-text("Se eliminó")').waitFor();
 await page.waitForTimeout(400);
-revisar((await fila.innerText()).includes('16.00'), 'Eliminar la nota vuelve el promedio a 16.00');
+revisar((await fila.innerText()).includes('9.60'), 'Eliminar la nota vuelve el promedio a 9.60');
 
 // Al borrar la Ev. 1, la Ev. 2 no se corre a la primera columna.
 await fila.locator('button[title="Eliminar nota"]').first().click();
@@ -215,8 +215,8 @@ await page.fill('#calificacion', '15');
 await page.click('button:has-text("Registrar nota")');
 await page.locator('.alert-success:has-text("registró")').waitFor();
 await page.waitForTimeout(400);
-revisar((await fila.locator('td').nth(1).innerText()).includes('15') && (await fila.innerText()).includes('16.00'),
-  'La Ev. 1 vuelve a su columna y el promedio a 16.00');
+revisar((await fila.locator('td').nth(1).innerText()).includes('15') && (await fila.innerText()).includes('9.60'),
+  'La Ev. 1 vuelve a su columna y el promedio a 9.60');
 
 await page.goto(`${BASE}/docente/curso/2`);
 await page.locator('.alert-danger').waitFor();
@@ -239,7 +239,7 @@ await page.locator('a:has-text("Ver mis notas")').first().click();
 await page.waitForURL(/\/alumno\/notas$/);
 await page.locator('.tarjeta-curso').first().waitFor();
 const matematica = page.locator('.tarjeta-curso:has-text("Matemática")');
-revisar((await matematica.innerText()).includes('16.00'), 'El alumno ve su promedio de Matemática (16.00)');
+revisar((await matematica.innerText()).includes('9.60'), 'El alumno ve su promedio de Matemática (9.60)');
 revisar((await matematica.innerText()).includes('60 % del peso evaluado'), 'Muestra cuánto del peso ya fue evaluado (60 %)');
 revisar(await matematica.locator('tbody tr').count() === 3, 'Siempre se ven las 3 evaluaciones (2 registradas y 1 pendiente)');
 revisar(await page.locator('.tarjeta-curso:has-text("Ciencia") .fila-pendiente').count() === 3, 'Un curso sin notas muestra sus 3 evaluaciones como pendientes');

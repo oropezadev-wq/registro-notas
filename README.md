@@ -50,7 +50,7 @@ Datos de prueba que carga el script:
 | Docentes | 20000001, 20000002, 20000003 | docente123 |
 | Alumnos | 30000001 al 30000006 | alumno123 |
 
-Además: 2 secciones (4to A y 4to B, 2026-II), 5 cursos, 6 matrículas, 5 asignaciones y 12 notas (una desaprobada, para ver el caso en rojo en las pantallas y en el reporte).
+Además: 2 secciones (4to A y 4to B, 2026-II), 5 cursos, 6 matrículas, 5 asignaciones y 29 notas: cada alumno tiene sus 3 evaluaciones, menos Diego en Matemática (4to A), que tiene 2 para registrar la tercera en la demo. Valeria desaprueba Ciencia y Tecnología (8.90), para ver el caso en rojo en las pantallas y en el reporte.
 
 ## Instalación y ejecución
 
@@ -178,13 +178,13 @@ Reglas principales:
 
 ### Promedio de notas
 
-Cada nota tiene un peso (ponderación) en %. El promedio es ponderado sobre las notas registradas:
+Cada nota tiene un peso (ponderación) en %. El promedio es ponderado y considera las 3 evaluaciones: la que aún no tiene nota cuenta 0.
 
 ```
-promedio = (nota1 × peso1 + nota2 × peso2 + nota3 × peso3) / (peso1 + peso2 + peso3)
+promedio = (nota1 × peso1 + nota2 × peso2 + nota3 × peso3) / 100
 ```
 
-Ejemplo: 15 (30 %), 17 (30 %) y 18 (40 %) → (450 + 510 + 720) / 100 = **16.80**. Con notas parciales se divide entre el peso registrado, así el alumno ve cómo va. Se aprueba con **10.5 o más** (11 al redondear en la escala vigesimal). El cálculo está en `core/utils/promedio.ts`. Al registrar una nota, la pantalla propone la primera evaluación libre (por ejemplo, `Ev. 3`), su nombre (`Evaluación 3`) y el peso que queda.
+Ejemplo: 15 (30 %), 17 (30 %) y 18 (40 %) → (450 + 510 + 720) / 100 = **16.80**. Con notas pendientes se divide igual entre 100: 15 (30 %) y 17 (30 %) sin la tercera dan 9.60, y suben a 16.80 cuando se registra el 18. Se aprueba con **10.5 o más** (11 al redondear en la escala vigesimal). El cálculo está en `core/utils/promedio.ts`. Al registrar una nota, la pantalla propone la primera evaluación libre (por ejemplo, `Ev. 3`), su nombre (`Evaluación 3`) y el peso que queda.
 
 ## Pruebas
 
